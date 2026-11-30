@@ -211,9 +211,10 @@ function validateTangoGrid(grid, size, constraints) {
 }
 
 export default function TangoGame({ config = {}, onComplete }) {
-  const diff = String(config?.difficulty || "medium").toLowerCase();
-  const puzzle = TANGO_PUZZLES[diff] || TANGO_PUZZLES.medium;
-  const size = Number(config?.size || puzzle.size) || 6;
+  const diff = String(config?.difficulty || "easy").toLowerCase();
+  const puzzle = TANGO_PUZZLES[diff] || (diff === "hard" ? TANGO_PUZZLES.hard : diff === "medium" ? TANGO_PUZZLES.medium : TANGO_PUZZLES.easy);
+  const size = Number(config?.size || config?.gridSize || puzzle.size) || 4;
+  const isEasy = diff === "easy" || (size <= 4 && diff !== "medium" && diff !== "hard");
   const initial = config?.initial || puzzle.initial;
   const constraints = config?.constraints || puzzle.constraints;
   const half = Math.floor(size / 2);
@@ -222,7 +223,7 @@ export default function TangoGame({ config = {}, onComplete }) {
   const [history, setHistory] = useState([]);
   const [win, setWin] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [cellSize, setCellSize] = useState(54);
+  const [cellSize, setCellSize] = useState(isEasy ? 92 : 54);
   const solvedRef = useRef(false);
   const violationsRef = useRef(0);
   const prevBadSizeRef = useRef(0);
@@ -247,15 +248,26 @@ export default function TangoGame({ config = {}, onComplete }) {
 
   useEffect(() => {
     const handleResize = () => {
-      const maxDim = typeof window !== "undefined" ? Math.min(window.innerWidth - 64, 460) : 380;
-      const calculated = Math.floor(maxDim / size);
-      setCellSize(Math.max(42, Math.min(calculated, 64)));
+      if (isEasy) {
+        // Generous, prominent board dimensions specifically for EASY level (4x4 grid)
+        const maxDim =
+          typeof window !== "undefined"
+            ? Math.min(window.innerWidth - 64, window.innerHeight - 250, 480)
+            : 380;
+        const calculated = Math.floor(maxDim / size);
+        setCellSize(Math.max(54, Math.min(calculated, 92)));
+      } else {
+        // Untouched original sizing for MEDIUM and HARD levels
+        const maxDim = typeof window !== "undefined" ? Math.min(window.innerWidth - 64, 460) : 380;
+        const calculated = Math.floor(maxDim / size);
+        setCellSize(Math.max(42, Math.min(calculated, 64)));
+      }
     };
 
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [size]);
+  }, [size, isEasy]);
 
   const { bad, messages } = useMemo(() => {
     return validateTangoGrid(grid, size, constraints);
@@ -409,7 +421,9 @@ export default function TangoGame({ config = {}, onComplete }) {
                 type="button"
                 onClick={() => handleCellClick(key)}
                 style={{ width: cellSize, height: cellSize }}
-                className={`relative flex items-center justify-center border border-slate-200 text-2xl transition-all font-bold select-none rounded-md ${
+                className={`relative flex items-center justify-center border border-slate-200 ${
+                  isEasy ? "text-4xl rounded-xl" : "text-2xl rounded-md"
+                } transition-all font-bold select-none ${
                   isInitial
                     ? "bg-slate-100/90 text-foreground cursor-not-allowed"
                     : "hover:bg-indigo-50/40 active:scale-95 bg-white cursor-pointer"
@@ -428,7 +442,9 @@ export default function TangoGame({ config = {}, onComplete }) {
           return (
             <div
               key={idx}
-              className={`absolute pointer-events-none z-20 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[11px] font-black shadow-md border ${
+              className={`absolute pointer-events-none z-20 flex ${
+                isEasy ? "h-6 w-6 text-xs" : "h-5 w-5 text-[11px]"
+              } -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-black shadow-md border ${
                 rule.type === "equal"
                   ? "bg-emerald-500 text-white border-emerald-600"
                   : "bg-rose-500 text-white border-rose-600"

@@ -66,7 +66,11 @@ const GameDispatcher = ({ section, onComplete }) => {
 
   // 2. Tango Spatial Deduction
   if (rawType.includes("tango")) {
-    return <TangoGame config={section.config || section.gameData} onComplete={onComplete} />;
+    const tangoConfig = {
+      ...(section.config || section.gameData || {}),
+      difficulty: section.difficulty || section.config?.difficulty || section.gameData?.difficulty,
+    };
+    return <TangoGame config={tangoConfig} onComplete={onComplete} />;
   }
 
   // 3. Mini Sudoku
