@@ -57,7 +57,11 @@ const GameDispatcher = ({ section, onComplete }) => {
 
   // 1. Zip Pathfinder
   if (rawType.includes("zip")) {
-    return <ZipGame config={section.config || section.gameData} onComplete={onComplete} />;
+    const zipConfig = {
+      ...(section.config || section.gameData || {}),
+      difficulty: section.difficulty || section.config?.difficulty || section.gameData?.difficulty,
+    };
+    return <ZipGame config={zipConfig} onComplete={onComplete} />;
   }
 
   // 2. Tango Spatial Deduction

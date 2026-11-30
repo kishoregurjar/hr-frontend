@@ -204,7 +204,8 @@ function buildWalls(path, size, wallCount, seed = 764201) {
 export default function ZipGame({ config = {}, onComplete }) {
   const diff = String(config?.difficulty || "easy").toLowerCase();
   const defaultSize = diff === "easy" ? 5 : diff === "hard" ? 8 : 6;
-  const size = Number(config?.size) || defaultSize;
+  const size = Number(config?.size || config?.gridSize) || defaultSize;
+  const isEasy = diff === "easy" || (size <= 5 && diff !== "medium" && diff !== "hard");
   const clueCount = Number(config?.clueCount) || (size <= 5 ? 6 : size === 6 ? 8 : 11);
   const wallCount = Number(config?.wallCount) || (size <= 5 ? 6 : size === 6 ? 12 : 24);
 
@@ -260,7 +261,7 @@ export default function ZipGame({ config = {}, onComplete }) {
   const [hintsLeft, setHintsLeft] = useState(3);
   const [win, setWin] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [cellSize, setCellSize] = useState(48);
+  const [cellSize, setCellSize] = useState(isEasy ? 76 : 48);
   const [lastMoveError, setLastMoveError] = useState("");
   const solvedRef = useRef(false);
   const rewindsRef = useRef(0);
@@ -286,18 +287,29 @@ export default function ZipGame({ config = {}, onComplete }) {
 
   useEffect(() => {
     const handleResize = () => {
-      const maxDim =
-        typeof window !== "undefined"
-          ? Math.min(window.innerWidth - 48, window.innerHeight - 250, 440)
-          : 380;
-      const calculated = Math.floor(maxDim / size);
-      setCellSize(Math.max(28, Math.min(calculated, 54)));
+      if (isEasy) {
+        // Generous, prominent board dimensions specifically for EASY level (5x5 grid)
+        const maxDim =
+          typeof window !== "undefined"
+            ? Math.min(window.innerWidth - 48, window.innerHeight - 250, 480)
+            : 380;
+        const calculated = Math.floor(maxDim / size);
+        setCellSize(Math.max(48, Math.min(calculated, 76)));
+      } else {
+        // Untouched original sizing for MEDIUM and HARD levels
+        const maxDim =
+          typeof window !== "undefined"
+            ? Math.min(window.innerWidth - 48, window.innerHeight - 250, 440)
+            : 380;
+        const calculated = Math.floor(maxDim / size);
+        setCellSize(Math.max(28, Math.min(calculated, 54)));
+      }
     };
 
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [size]);
+  }, [size, isEasy]);
 
   const getPoint = (cell) => {
     const [r, c] = String(cell).split("-").map(Number);
@@ -632,7 +644,7 @@ export default function ZipGame({ config = {}, onComplete }) {
                 x2={wx2}
                 y2={wy2}
                 stroke="#0f172a"
-                strokeWidth="5.5"
+                strokeWidth={isEasy ? "6.5" : "5.5"}
                 strokeLinecap="square"
               />
             );
@@ -651,11 +663,11 @@ export default function ZipGame({ config = {}, onComplete }) {
                     x2={B.x}
                     y2={B.y}
                     stroke="#f59e0b"
-                    strokeWidth="8"
+                    strokeWidth={isEasy ? "10" : "8"}
                     strokeDasharray="6 6"
                     className="animate-pulse"
                   />
-                  <circle cx={B.x} cy={B.y} r="7" fill="#f59e0b" />
+                  <circle cx={B.x} cy={B.y} r={isEasy ? 9 : 7} fill="#f59e0b" />
                 </g>
               );
             })()}
