@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback, memo } from "react";
 import { Clock, HelpCircle, RotateCcw, Undo2, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import HowToPlayModal from "../shared/HowToPlayModal";
@@ -201,6 +201,68 @@ function buildWalls(path, size, wallCount, seed = 764201) {
   return shuffle(safeEdges, makeRng(seed)).slice(0, wallCount);
 }
 
+const StaticBoardLayer = memo(function StaticBoardLayer({ size, cellSize, wallsList, isEasy }) {
+  const boardPx = size * cellSize;
+
+  return (
+    <>
+      {/* Inner Grid Lines */}
+      {Array.from({ length: size - 1 }).map((_, i) => (
+        <line
+          key={`h-${i}`}
+          x1={0}
+          y1={(i + 1) * cellSize}
+          x2={boardPx}
+          y2={(i + 1) * cellSize}
+          stroke="#e2e8f0"
+          strokeWidth="1.5"
+        />
+      ))}
+      {Array.from({ length: size - 1 }).map((_, i) => (
+        <line
+          key={`v-${i}`}
+          x1={(i + 1) * cellSize}
+          y1={0}
+          x2={(i + 1) * cellSize}
+          y2={boardPx}
+          stroke="#e2e8f0"
+          strokeWidth="1.5"
+        />
+      ))}
+
+      {/* Maze Wall Barriers */}
+      {wallsList.map((w, i) => {
+        const [c1, c2] = w.split("|");
+        const [r1, col1] = c1.split("-").map(Number);
+        const [r2, col2] = c2.split("-").map(Number);
+        const p1x = col1 * cellSize + cellSize / 2;
+        const p1y = r1 * cellSize + cellSize / 2;
+        const p2x = col2 * cellSize + cellSize / 2;
+        const p2y = r2 * cellSize + cellSize / 2;
+        const isVert = p1y === p2y;
+
+        const wx1 = isVert ? (p1x + p2x) / 2 : p1x - cellSize / 2;
+        const wy1 = isVert ? p1y - cellSize / 2 : (p1y + p2y) / 2;
+        const wx2 = isVert ? (p1x + p2x) / 2 : p1x + cellSize / 2;
+        const wy2 = isVert ? p1y + cellSize / 2 : (p1y + p2y) / 2;
+
+        return (
+          <line
+            key={`wall-${i}`}
+            x1={wx1}
+            y1={wy1}
+            x2={wx2}
+            y2={wy2}
+            stroke="#0f172a"
+            strokeWidth={isEasy ? "6.5" : "5.5"}
+            strokeLinecap="square"
+          />
+        );
+      })}
+    </>
+  );
+});
+
 export default function ZipGame({ config = {}, onComplete }) {
   const diff = String(config?.difficulty || "easy").toLowerCase();
   const defaultSize = diff === "easy" ? 5 : diff === "hard" ? 8 : 6;
@@ -227,7 +289,7 @@ export default function ZipGame({ config = {}, onComplete }) {
       solutionPath: solPath,
       walls: w,
     };
-  }, [config, size, clueCount, wallCount]);
+  }, [config?.numbers, config?.solutionPath, config?.walls, size, clueCount, wallCount]);
 
   const numbers = generatedPuzzle.numbers;
   const solutionPath = generatedPuzzle.solutionPath;
@@ -255,7 +317,6 @@ export default function ZipGame({ config = {}, onComplete }) {
 
   const [path, setPath] = useState([startCell]);
   const [current, setCurrent] = useState(1);
-  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState(false);
   const [hint, setHint] = useState(null);
   const [hintsLeft, setHintsLeft] = useState(3);
@@ -263,19 +324,81 @@ export default function ZipGame({ config = {}, onComplete }) {
   const [showHelp, setShowHelp] = useState(false);
   const [cellSize, setCellSize] = useState(isEasy ? 76 : 48);
   const [lastMoveError, setLastMoveError] = useState("");
+  const boardRef = useRef(null);
+  const draggingRef = useRef(false);
+  const lastPointerCellRef = useRef(null);
+  const pathRef = useRef([startCell]);
+  const currentRef = useRef(1);
   const solvedRef = useRef(false);
   const rewindsRef = useRef(0);
   const errorsRef = useRef(0);
 
   const { formatted, startTimer, stopTimer, resetTimer, time } = useGameTimer();
 
+  const getCurrentFromPath = useCallback(
+    (nextPath) => {
+      for (let i = nextPath.length - 1; i >= 0; i--) {
+        if (typeof numbers[nextPath[i]] === "number") {
+          return numbers[nextPath[i]];
+        }
+      }
+      return 1;
+    },
+    [numbers]
+  );
+
+  const checkPathError = useCallback(
+    (nextPath) => {
+      let expected = 1;
+      for (let i = 0; i < nextPath.length; i++) {
+        const num = numbers[nextPath[i]];
+        if (typeof num === "number") {
+          if (num !== expected) return true;
+          expected += 1;
+        }
+      }
+      return false;
+    },
+    [numbers]
+  );
+
+  const triggerWin = useCallback(() => {
+    if (solvedRef.current) return;
+    solvedRef.current = true;
+    draggingRef.current = false;
+    stopTimer();
+    setWin(true);
+  }, [stopTimer]);
+
+  const applyPath = useCallback(
+    (nextPath, { clearHint = true } = {}) => {
+      const nextCurr = getCurrentFromPath(nextPath);
+      const hasErr = checkPathError(nextPath);
+      pathRef.current = nextPath;
+      currentRef.current = nextCurr;
+      setPath(nextPath);
+      setCurrent(nextCurr);
+      setError(hasErr);
+      if (clearHint) setHint(null);
+
+      if (
+        nextPath.length === size * size &&
+        !hasErr &&
+        numbers[nextPath[nextPath.length - 1]] === lastNumber
+      ) {
+        triggerWin();
+      }
+    },
+    [getCurrentFromPath, checkPathError, size, numbers, lastNumber, triggerWin]
+  );
+
   const handleSandboxRestart = () => {
     setWin(false);
     solvedRef.current = false;
-    setPath([startCell]);
-    setCurrent(1);
-    setError(false);
+    draggingRef.current = false;
+    lastPointerCellRef.current = null;
     setLastMoveError("");
+    applyPath([startCell]);
     resetTimer();
     startTimer();
   };
@@ -284,6 +407,19 @@ export default function ZipGame({ config = {}, onComplete }) {
     startTimer();
     return () => stopTimer();
   }, [startTimer, stopTimer]);
+
+  useEffect(() => {
+    const handleGlobalEnd = () => {
+      draggingRef.current = false;
+      lastPointerCellRef.current = null;
+    };
+    window.addEventListener("pointerup", handleGlobalEnd);
+    window.addEventListener("pointercancel", handleGlobalEnd);
+    return () => {
+      window.removeEventListener("pointerup", handleGlobalEnd);
+      window.removeEventListener("pointercancel", handleGlobalEnd);
+    };
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -319,34 +455,6 @@ export default function ZipGame({ config = {}, onComplete }) {
     };
   };
 
-  const getCurrentFromPath = (nextPath) => {
-    for (let i = nextPath.length - 1; i >= 0; i--) {
-      if (typeof numbers[nextPath[i]] === "number") {
-        return numbers[nextPath[i]];
-      }
-    }
-    return 1;
-  };
-
-  const checkPathError = (nextPath) => {
-    let expected = 1;
-    for (let i = 0; i < nextPath.length; i++) {
-      const num = numbers[nextPath[i]];
-      if (typeof num === "number") {
-        if (num !== expected) return true;
-        expected += 1;
-      }
-    }
-    return false;
-  };
-
-  const triggerWin = (solvedPath) => {
-    if (solvedRef.current) return;
-    solvedRef.current = true;
-    stopTimer();
-    setWin(true);
-  };
-
   const handleContinue = () => {
     const rawScore = 100;
     const computedAccuracy = Math.max(
@@ -360,123 +468,214 @@ export default function ZipGame({ config = {}, onComplete }) {
       normalizedScore: rawScore,
       accuracy: computedAccuracy,
       timeSpent: time,
-      cellsVisited: path.length,
+      cellsVisited: pathRef.current.length,
       rewinds: rewindsRef.current,
       errors: errorsRef.current,
-      finalState: { path },
+      finalState: { path: pathRef.current },
     });
   };
 
-  const move = (cell, options = {}) => {
-    const { allowRewind = true } = options;
-    if (win || solvedRef.current) return;
+  const move = useCallback(
+    (cell, options = {}) => {
+      const { allowRewind = true, isDrag = false, pointerOffset = null } = options;
+      if (win || solvedRef.current) return;
 
-    setLastMoveError("");
+      const activePath = pathRef.current;
+      if (!activePath.length) return;
+      const last = activePath[activePath.length - 1];
+      if (cell === last) return;
 
-    // Rewind logic when moving back into existing path
-    if (path.includes(cell)) {
-      if (!allowRewind) return;
-      rewindsRef.current += 1;
-      const index = path.indexOf(cell);
-      const newPath = path.slice(0, index + 1);
-      setPath(newPath);
-      setCurrent(getCurrentFromPath(newPath));
-      setError(checkPathError(newPath));
-      setHint(null);
-      return;
-    }
+      // Seamless 1-step backtrack when sliding pointer back onto the immediately preceding cell
+      if (activePath.length > 1 && cell === activePath[activePath.length - 2]) {
+        rewindsRef.current += 1;
+        setLastMoveError("");
+        applyPath(activePath.slice(0, -1));
+        return;
+      }
 
-    const last = path[path.length - 1];
-    const [lr, lc] = String(last).split("-").map(Number);
-    const [tr, tc] = String(cell).split("-").map(Number);
+      // Rewind logic when clicking an earlier cell in the existing path
+      const existingIdx = activePath.indexOf(cell);
+      if (existingIdx !== -1) {
+        if (!allowRewind) return;
+        rewindsRef.current += 1;
+        setLastMoveError("");
+        applyPath(activePath.slice(0, existingIdx + 1));
+        return;
+      }
 
-    if ((lr === tr && lc !== tc) || (lc === tc && lr !== tr)) {
-      const isHoriz = lr === tr;
-      const diff = isHoriz ? tc - lc : tr - lr;
-      const dir = diff > 0 ? 1 : -1;
-      let currPath = [...path];
-      let localCurr = current;
-      let aborted = false;
+      const [lr, lc] = String(last).split("-").map(Number);
+      const [tr, tc] = String(cell).split("-").map(Number);
+      const activeSet = new Set(activePath);
 
-      for (
-        let c = (isHoriz ? lc : lr) + dir;
-        dir > 0 ? c <= (isHoriz ? tc : tr) : c >= (isHoriz ? tc : tr);
-        c += dir
-      ) {
-        const step = isHoriz ? `${lr}-${c}` : `${c}-${lc}`;
+      // Orthogonal straight-line move (1 or more cells)
+      if ((lr === tr && lc !== tc) || (lc === tc && lr !== tr)) {
+        const isHoriz = lr === tr;
+        const delta = isHoriz ? tc - lc : tr - lr;
+        const dir = delta > 0 ? 1 : -1;
+        const currPath = [...activePath];
+        let localCurr = currentRef.current;
 
-        if (currPath.length > 1 && step === currPath[currPath.length - 2]) {
-          currPath.pop();
-          localCurr = getCurrentFromPath(currPath);
-          continue;
-        }
+        for (
+          let c = (isHoriz ? lc : lr) + dir;
+          dir > 0 ? c <= (isHoriz ? tc : tr) : c >= (isHoriz ? tc : tr);
+          c += dir
+        ) {
+          const step = isHoriz ? `${lr}-${c}` : `${c}-${lc}`;
+          const prevTip = currPath[currPath.length - 1];
 
-        if (hasWall(currPath[currPath.length - 1], step)) {
-          aborted = true;
-          errorsRef.current += 1;
-          break;
-        }
-
-        if (currPath.includes(step)) {
-          aborted = true;
-          errorsRef.current += 1;
-          break;
-        }
-
-        currPath.push(step);
-        const next = numbers[step];
-        if (typeof next === "number") {
-          if (next !== localCurr + 1) {
-            setError(true);
+          if (hasWall(prevTip, step)) {
+            errorsRef.current += 1;
             break;
           }
-          localCurr = next;
-          setError(false);
+
+          if (activeSet.has(step)) {
+            errorsRef.current += 1;
+            break;
+          }
+
+          currPath.push(step);
+          activeSet.add(step);
+          const next = numbers[step];
+          if (typeof next === "number") {
+            if (next !== localCurr + 1) {
+              break;
+            }
+            localCurr = next;
+          }
         }
+
+        if (currPath.length > activePath.length) {
+          setLastMoveError("");
+          applyPath(currPath);
+        }
+        return;
       }
 
-      if (!aborted) {
-        setPath(currPath);
-        setCurrent(localCurr);
-        const hasErr = checkPathError(currPath);
-        setError(hasErr);
-        setHint(null);
+      // Smooth diagonal corner bridging while dragging around turns
+      if (isDrag && Math.abs(tr - lr) === 1 && Math.abs(tc - lc) === 1) {
+        const viaColFirst = `${lr}-${tc}`;
+        const viaRowFirst = `${tr}-${lc}`;
+        const canBridge = (mid) =>
+          !activeSet.has(mid) && !hasWall(last, mid) && !hasWall(mid, cell);
 
-        // Check win condition
-        if (
-          currPath.length === size * size &&
-          !hasErr &&
-          numbers[currPath[currPath.length - 1]] === lastNumber
-        ) {
-          triggerWin(currPath);
+        const colOk = canBridge(viaColFirst);
+        const rowOk = canBridge(viaRowFirst);
+        if (!colOk && !rowOk) return;
+
+        let chosen = colOk ? viaColFirst : viaRowFirst;
+        if (colOk && rowOk) {
+          const colNum = numbers[viaColFirst];
+          const rowNum = numbers[viaRowFirst];
+          const colWrong = typeof colNum === "number" && colNum !== currentRef.current + 1;
+          const rowWrong = typeof rowNum === "number" && rowNum !== currentRef.current + 1;
+
+          if (colWrong !== rowWrong) {
+            chosen = colWrong ? viaRowFirst : viaColFirst;
+          } else if (pointerOffset) {
+            const dr = tr - lr;
+            const dc = tc - lc;
+            const distHoriz = dr > 0 ? pointerOffset.ny : 1 - pointerOffset.ny;
+            const distVert = dc > 0 ? pointerOffset.nx : 1 - pointerOffset.nx;
+            chosen = distHoriz < distVert ? viaColFirst : viaRowFirst;
+          }
         }
+
+        const currPath = [...activePath, chosen];
+        const midNum = numbers[chosen];
+        const midBroken = typeof midNum === "number" && midNum !== currentRef.current + 1;
+        if (!midBroken) {
+          currPath.push(cell);
+        }
+
+        setLastMoveError("");
+        applyPath(currPath);
       }
+    },
+    [win, hasWall, numbers, applyPath]
+  );
+
+  const resolveCellFromPointer = useCallback(
+    (clientX, clientY) => {
+      const el = boardRef.current;
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      const x = clientX - rect.left - el.clientLeft;
+      const y = clientY - rect.top - el.clientTop;
+      const col = Math.floor(x / cellSize);
+      const row = Math.floor(y / cellSize);
+      if (row < 0 || row >= size || col < 0 || col >= size) return null;
+      return {
+        key: `${row}-${col}`,
+        nx: (x - col * cellSize) / cellSize,
+        ny: (y - row * cellSize) / cellSize,
+      };
+    },
+    [cellSize, size]
+  );
+
+  const handlePointerDown = useCallback(
+    (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const hit = resolveCellFromPointer(e.clientX, e.clientY);
+      if (!hit) return;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      draggingRef.current = true;
+      lastPointerCellRef.current = hit.key;
+      move(hit.key, {
+        allowRewind: true,
+        isDrag: false,
+        pointerOffset: { nx: hit.nx, ny: hit.ny },
+      });
+    },
+    [resolveCellFromPointer, move]
+  );
+
+  const handlePointerMove = useCallback(
+    (e) => {
+      if (!draggingRef.current) return;
+      const hit = resolveCellFromPointer(e.clientX, e.clientY);
+      if (!hit) {
+        lastPointerCellRef.current = null;
+        return;
+      }
+      if (hit.key === lastPointerCellRef.current) return;
+      lastPointerCellRef.current = hit.key;
+      move(hit.key, {
+        allowRewind: false,
+        isDrag: true,
+        pointerOffset: { nx: hit.nx, ny: hit.ny },
+      });
+    },
+    [resolveCellFromPointer, move]
+  );
+
+  const endDrag = useCallback((e) => {
+    draggingRef.current = false;
+    lastPointerCellRef.current = null;
+    if (e?.pointerId != null && boardRef.current?.hasPointerCapture?.(e.pointerId)) {
+      try {
+        boardRef.current.releasePointerCapture(e.pointerId);
+      } catch {}
     }
-  };
+  }, []);
 
   const handleUndo = () => {
-    if (path.length <= 1 || win) return;
-    const newPath = path.slice(0, -1);
-    setPath(newPath);
-    setCurrent(getCurrentFromPath(newPath));
-    setError(checkPathError(newPath));
-    setHint(null);
+    if (pathRef.current.length <= 1 || win) return;
+    applyPath(pathRef.current.slice(0, -1));
   };
 
   const handleReset = () => {
-    setPath([startCell]);
-    setCurrent(1);
-    setError(false);
-    setHint(null);
-    setLastMoveError("");
     solvedRef.current = false;
+    draggingRef.current = false;
+    lastPointerCellRef.current = null;
+    setLastMoveError("");
+    applyPath([startCell]);
   };
 
   const showHint = () => {
     if (win || !Array.isArray(solutionPath) || solutionPath.length === 0 || hintsLeft <= 0) return;
 
-    setError(false);
-    let newPath = [...path];
+    let newPath = [...pathRef.current];
 
     // Align with ground truth solution path
     while (newPath.length > 0) {
@@ -493,9 +692,8 @@ export default function ZipGame({ config = {}, onComplete }) {
 
     if (newPath.length === 0) newPath = [startCell];
 
-    setPath(newPath);
-    setCurrent(getCurrentFromPath(newPath));
     setLastMoveError("");
+    applyPath(newPath, { clearHint: false });
 
     const nextStep = solutionPath[newPath.length];
     if (nextStep) {
@@ -503,6 +701,29 @@ export default function ZipGame({ config = {}, onComplete }) {
       setHintsLeft((prev) => prev - 1);
     }
   };
+
+  const pathSet = useMemo(() => new Set(path), [path]);
+
+  const pathPoints = useMemo(() => {
+    if (path.length < 2) return "";
+    return path
+      .map((cell) => {
+        const [r, c] = cell.split("-").map(Number);
+        return `${c * cellSize + cellSize / 2},${r * cellSize + cellSize / 2}`;
+      })
+      .join(" ");
+  }, [path, cellSize]);
+
+  const gridCells = useMemo(() => {
+    const items = [];
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const key = `${r}-${c}`;
+        items.push({ key, num: numbers[key] });
+      }
+    }
+    return items;
+  }, [size, numbers]);
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center select-none py-2 px-3">
@@ -570,85 +791,37 @@ export default function ZipGame({ config = {}, onComplete }) {
 
       {/* Main Grid Board with Exact minderWorld SVG & Div Overlay */}
       <div
-        className="relative mx-auto overflow-hidden rounded-2xl border-2 border-slate-900 dark:border-slate-700 bg-card shadow-xl touch-none"
-        onMouseUp={() => setDragging(false)}
-        onTouchEnd={() => setDragging(false)}
-        onMouseLeave={() => setDragging(false)}
-        style={{ width: size * cellSize, height: size * cellSize }}
+        ref={boardRef}
+        className="relative mx-auto overflow-hidden rounded-2xl border-2 border-slate-900 dark:border-slate-700 bg-card shadow-lg touch-none select-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        style={{ width: size * cellSize + 4, height: size * cellSize + 4 }}
       >
         <svg
           className="pointer-events-none absolute left-0 top-0 z-0"
           width={size * cellSize}
           height={size * cellSize}
         >
-          {/* Inner Grid Lines */}
-          {Array.from({ length: size - 1 }).map((_, i) => (
-            <line
-              key={`h-${i}`}
-              x1={0}
-              y1={(i + 1) * cellSize}
-              x2={size * cellSize}
-              y2={(i + 1) * cellSize}
-              stroke="#e2e8f0"
-              strokeWidth="1.5"
+          <StaticBoardLayer
+            size={size}
+            cellSize={cellSize}
+            wallsList={wallsList}
+            isEasy={isEasy}
+          />
+
+          {/* User Path Polyline (single GPU-friendly stroke) */}
+          {pathPoints && (
+            <polyline
+              points={pathPoints}
+              fill="none"
+              stroke={error ? "#ef4444" : "#ff7a00"}
+              strokeWidth={cellSize * 0.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-          ))}
-          {Array.from({ length: size - 1 }).map((_, i) => (
-            <line
-              key={`v-${i}`}
-              x1={(i + 1) * cellSize}
-              y1={0}
-              x2={(i + 1) * cellSize}
-              y2={size * cellSize}
-              stroke="#e2e8f0"
-              strokeWidth="1.5"
-            />
-          ))}
-
-          {/* User Path Line */}
-          {path.slice(1).map((cell, i) => {
-            const A = getPoint(path[i]);
-            const B = getPoint(cell);
-            return (
-              <line
-                key={`path-${i}`}
-                x1={A.x}
-                y1={A.y}
-                x2={B.x}
-                y2={B.y}
-                stroke={error ? "#ef4444" : "#ff7a00"}
-                strokeWidth={cellSize * 0.4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            );
-          })}
-
-          {/* Maze Wall Barriers */}
-          {Array.from(walls).map((w, i) => {
-            const [c1, c2] = w.split("|");
-            const p1 = getPoint(c1);
-            const p2 = getPoint(c2);
-            const isVert = p1.y === p2.y;
-
-            const wx1 = isVert ? (p1.x + p2.x) / 2 : p1.x - cellSize / 2;
-            const wy1 = isVert ? p1.y - cellSize / 2 : (p1.y + p2.y) / 2;
-            const wx2 = isVert ? (p1.x + p2.x) / 2 : p1.x + cellSize / 2;
-            const wy2 = isVert ? p1.y + cellSize / 2 : (p1.y + p2.y) / 2;
-
-            return (
-              <line
-                key={`wall-${i}`}
-                x1={wx1}
-                y1={wy1}
-                x2={wx2}
-                y2={wy2}
-                stroke="#0f172a"
-                strokeWidth={isEasy ? "6.5" : "5.5"}
-                strokeLinecap="square"
-              />
-            );
-          })}
+          )}
 
           {/* Hint Overlay */}
           {hint &&
@@ -678,42 +851,19 @@ export default function ZipGame({ config = {}, onComplete }) {
           className="relative z-10 grid"
           style={{ gridTemplateColumns: `repeat(${size}, ${cellSize}px)` }}
         >
-          {Array.from({ length: size * size }).map((_, i) => {
-            const r = Math.floor(i / size);
-            const c = i % size;
-            const key = `${r}-${c}`;
-            const num = numbers[key];
-            const isPath = path.includes(key);
+          {gridCells.map(({ key, num }) => {
+            const isPath = pathSet.has(key);
 
             return (
               <div
                 key={key}
                 data-key={key}
-                onMouseDown={() => {
-                  setDragging(true);
-                  move(key, { allowRewind: true });
-                }}
-                onMouseEnter={() => {
-                  if (dragging) move(key, { allowRewind: false });
-                }}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  setDragging(true);
-                  move(key, { allowRewind: true });
-                }}
-                onTouchMove={(e) => {
-                  e.preventDefault();
-                  const touch = e.touches[0];
-                  const el = document.elementFromPoint(touch.clientX, touch.clientY);
-                  const targetKey = el?.getAttribute("data-key");
-                  if (targetKey) move(targetKey, { allowRewind: false });
-                }}
                 style={{ width: cellSize, height: cellSize }}
                 className="flex cursor-pointer items-center justify-center select-none"
               >
                 {typeof num === "number" && (
                   <div
-                    className="flex select-none items-center justify-center rounded-full font-black shadow-xs transition-all"
+                    className="flex select-none items-center justify-center rounded-full font-black shadow-xs transition-colors duration-75"
                     style={{
                       width: cellSize * 0.65,
                       height: cellSize * 0.65,

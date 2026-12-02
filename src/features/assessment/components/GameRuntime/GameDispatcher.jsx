@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 
@@ -45,6 +46,19 @@ const PatternMemoryGame = dynamic(() => import("../games/PatternMemoryGame"), {
 });
 
 const GameDispatcher = ({ section, onComplete }) => {
+  const baseConfig = section.config || section.gameData;
+  const resolvedDifficulty = section.difficulty || baseConfig?.difficulty;
+
+  // Keep config object identity stable across parent timer ticks to prevent puzzle re-computation
+  const resolvedConfig = useMemo(() => {
+    if (!resolvedDifficulty) return baseConfig;
+    if (baseConfig && baseConfig.difficulty === resolvedDifficulty) return baseConfig;
+    return {
+      ...(baseConfig || {}),
+      difficulty: resolvedDifficulty,
+    };
+  }, [baseConfig, resolvedDifficulty]);
+
   const rawType = String(
     section.slug ??
     section.gameSlug ??
@@ -57,20 +71,12 @@ const GameDispatcher = ({ section, onComplete }) => {
 
   // 1. Zip Pathfinder
   if (rawType.includes("zip")) {
-    const zipConfig = {
-      ...(section.config || section.gameData || {}),
-      difficulty: section.difficulty || section.config?.difficulty || section.gameData?.difficulty,
-    };
-    return <ZipGame config={zipConfig} onComplete={onComplete} />;
+    return <ZipGame config={resolvedConfig} onComplete={onComplete} />;
   }
 
   // 2. Tango Spatial Deduction
   if (rawType.includes("tango")) {
-    const tangoConfig = {
-      ...(section.config || section.gameData || {}),
-      difficulty: section.difficulty || section.config?.difficulty || section.gameData?.difficulty,
-    };
-    return <TangoGame config={tangoConfig} onComplete={onComplete} />;
+    return <TangoGame config={resolvedConfig} onComplete={onComplete} />;
   }
 
   // 3. Mini Sudoku
