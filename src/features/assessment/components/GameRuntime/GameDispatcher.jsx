@@ -32,6 +32,10 @@ const NQueensGame = dynamic(() => import("../games/NQueensGame"), {
   ssr: false,
   loading: () => <GameLoadingFallback />,
 });
+const PipePuzzleGame = dynamic(() => import("../games/PipePuzzleGame"), {
+  ssr: false,
+  loading: () => <GameLoadingFallback />,
+});
 const MemoryMatchGame = dynamic(() => import("../games/MemoryMatchGame"), {
   ssr: false,
   loading: () => <GameLoadingFallback />,
@@ -92,6 +96,11 @@ const GameDispatcher = ({ section, onComplete }) => {
   // 5. N-Queens Spatial Deduction
   if (rawType.includes("queen")) {
     return <NQueensGame config={section.config || section.gameData} onComplete={onComplete} />;
+  }
+
+  // 6. Pipe Puzzle Spatial Logic
+  if (rawType.includes("pipe")) {
+    return <PipePuzzleGame config={resolvedConfig || {}} onComplete={onComplete} />;
   }
 
   // Legacy fallback games

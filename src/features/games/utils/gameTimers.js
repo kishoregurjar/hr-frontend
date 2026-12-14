@@ -11,6 +11,7 @@ const normalizeGameKey = (key = "") => {
   if (str.includes("zip") || str.includes("pathfinder")) return "zip";
   if (str.includes("tango")) return "tango";
   if (str.includes("queen")) return "nqueens";
+  if (str.includes("pipe")) return "pipe";
   if (str.includes("pattern")) return "pattern_memory";
   if (str.includes("maze")) return "maze_escape";
   if (str.includes("card") || str.includes("memory")) return "card_match";
@@ -42,6 +43,11 @@ export const GAME_DIFFICULTY_DURATIONS = Object.freeze({
     EASY: 2.5,     // 2.5 mins (150s) - 6 Queens board
     MEDIUM: 3.5,   // 3.5 mins (210s) - 8 Queens classic board
     HARD: 5,       // 5.0 mins (300s) - 10 Queens complex board
+  }),
+  pipe: Object.freeze({
+    EASY: 2,       // 2.0 mins (120s) - 5x5 grids
+    MEDIUM: 3.5,   // 3.5 mins (210s) - 6x6 grids
+    HARD: 5,       // 5.0 mins (300s) - 7x7 grids
   }),
   card_match: Object.freeze({
     EASY: 1,       // 1.0 min (60s) - 8 cards (4 pairs)

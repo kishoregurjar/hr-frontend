@@ -6,3 +6,4 @@ export { default as TangoGame } from "./TangoGame";
 export { default as SudokuGame } from "./SudokuGame";
 export { default as MahjongGame } from "./MahjongGame";
 export { default as NQueensGame } from "./NQueensGame";
+export { default as PipePuzzleGame } from "./PipePuzzleGame";

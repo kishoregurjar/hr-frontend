@@ -38,6 +38,12 @@ const GAME_CATALOG_MAP = gamesCatalog.reduce((acc, g) => {
     acc["n-queens"] = g;
     acc["N_QUEENS"] = g;
   }
+  if (g.id === "pipe-puzzle" || g.slug === "pipe-puzzle") {
+    acc["pipe"] = g;
+    acc["pipe_puzzle"] = g;
+    acc["PIPE_PUZZLE"] = g;
+    acc["game_pipe_puzzle"] = g;
+  }
   return acc;
 }, {});
 
@@ -266,11 +272,13 @@ export const buildRuntimeSections = (assessment) => {
 
     if (!catalogInfo.id) {
       if (gameCodeOrSlug.includes("queen")) resolvedSlug = "nqueens";
+      else if (gameCodeOrSlug.includes("pipe")) resolvedSlug = "pipe-puzzle";
       else if (gameCodeOrSlug.includes("mahjong")) resolvedSlug = "mahjong";
       else if (gameCodeOrSlug.includes("sudoku")) resolvedSlug = "sudoku";
       else if (gameCodeOrSlug.includes("tango")) resolvedSlug = "tango";
       else if (gameCodeOrSlug.includes("zip") || gameCodeOrSlug.includes("path")) resolvedSlug = "zip";
       else if (gameTitleStr.includes("queen")) resolvedSlug = "nqueens";
+      else if (gameTitleStr.includes("pipe")) resolvedSlug = "pipe-puzzle";
       else if (gameTitleStr.includes("mahjong")) resolvedSlug = "mahjong";
       else if (gameTitleStr.includes("sudoku")) resolvedSlug = "sudoku";
       else if (gameTitleStr.includes("tango")) resolvedSlug = "tango";
@@ -331,6 +339,7 @@ export const buildRuntimeSections = (assessment) => {
         ...effectiveConfig,
         difficulty: targetDifficulty,
         duration: individualGameDuration,
+        assessmentId: assessment?.id || null,
       },
     };
   });

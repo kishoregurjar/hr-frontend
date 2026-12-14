@@ -54,4 +54,14 @@ export const GAME_RULES = {
       "Place all required Queens with zero conflicts to complete the puzzle.",
     ],
   },
+  pipe: {
+    title: "How To Play Pipe Puzzle",
+    steps: [
+      "Swap movable <b>blue-grey pipe tiles</b> to connect the dark navy <b>Start</b> and <b>End</b> tiles.",
+      "Tap or drag one movable pipe tile onto another movable pipe tile to swap their positions.",
+      "Tiles <b>never rotate</b> — align their existing straight or corner openings.",
+      "Dark navy Start/End tiles and light-grey empty tiles are <b>fixed</b> and cannot be moved.",
+      "Complete each continuous pipe connection before the countdown timer reaches zero.",
+    ],
+  },
 };

@@ -168,11 +168,18 @@ function PricingTiltCard({ children, isPopular = false, className = "", ...props
 export default function PricingSection({ handleScrollTo }) {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [plans, setPlans] = useState(DEFAULT_PLANS);
   const [billingCycle, setBillingCycle] = useState("MONTHLY"); // "MONTHLY" | "YEARLY"
   const [loading, setLoading] = useState(true);
   const [selectedOffer, setSelectedOffer] = useState(null);
   const [publicOffers, setPublicOffers] = useState([]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const showAuthedCta = mounted && isAuthenticated;
 
   useEffect(() => {
     let isMounted = true;
@@ -527,7 +534,7 @@ export default function PricingSection({ handleScrollTo }) {
                             ? "Contact Sales"
                             : isDemo
                             ? "Request Free Trial"
-                            : isAuthenticated
+                            : showAuthedCta
                             ? "Buy / Upgrade Plan"
                             : "Get Started"}
                         </span>

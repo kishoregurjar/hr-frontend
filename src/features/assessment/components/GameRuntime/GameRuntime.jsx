@@ -64,6 +64,8 @@ const GameRuntime = ({
       ? "mahjong"
       : rawSlug.includes("queen")
       ? "nqueens"
+      : rawSlug.includes("pipe")
+      ? "pipe-puzzle"
       : rawSlug;
 
     return (
@@ -355,6 +357,8 @@ const GameRuntime = ({
       ? "mahjong"
       : rawSlug.includes("queen")
       ? "nqueens"
+      : rawSlug.includes("pipe")
+      ? "pipe-puzzle"
       : rawSlug;
 
     const gKey = getGameKey(targetGame, targetIdx);

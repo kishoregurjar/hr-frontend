@@ -276,3 +276,21 @@ html {
     width: 0%;
   }
 }
+
+@keyframes pipe-tile-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4px, 0, 0); }
+  40% { transform: translate3d(4px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+.animate-pipe-tile-shake {
+  animation: pipe-tile-shake 0.32s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pipe-tile-shake {
+    animation: none;
+  }
+}

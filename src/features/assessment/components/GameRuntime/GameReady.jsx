@@ -75,6 +75,21 @@ const GAME_BRIEFS = {
       "Two 👑 cannot touch each other, not even diagonally.",
     ],
   },
+  pipe: {
+    slug: "pipe-puzzle",
+    title: "Pipe Puzzle Spatial Logic",
+    description: "Swap movable pipe tiles to build one continuous path connecting the fixed Start and End tiles before time expires.",
+    category: "Spatial & Logical Reasoning",
+    duration: "4 Mins",
+    skill: "Spatial Scanning & Deductive Logic",
+    scoring: "Round Accuracy & Connection Speed",
+    instructions: [
+      "Tap or drag movable blue-grey pipe tiles to swap their positions.",
+      "Tiles never rotate — align straight and corner channels from Start to End.",
+      "Dark navy Start/End tiles and light-grey empty tiles are fixed.",
+      "Solve each puzzle before the countdown timer ends.",
+    ],
+  },
 };
 
 const resolveGameBrief = (section) => {
@@ -85,6 +100,7 @@ const resolveGameBrief = (section) => {
   if (rawKey.includes("zip") || rawKey.includes("path")) return GAME_BRIEFS.zip;
   if (rawKey.includes("tango")) return GAME_BRIEFS.tango;
   if (rawKey.includes("queen")) return GAME_BRIEFS.nqueens;
+  if (rawKey.includes("pipe")) return GAME_BRIEFS.pipe;
 
   return (
     GAME_BRIEFS[rawKey] || {
