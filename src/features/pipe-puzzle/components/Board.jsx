@@ -19,6 +19,7 @@ export default function Board({
   selectedIndex,
   solvedPath,
   phase,
+  compact = false,
   onSelectTile,
   onSwapTiles,
 }) {
@@ -276,14 +277,16 @@ export default function Board({
         role="grid"
         aria-label={`Pipe puzzle ${gridSize} by ${gridSize} grid`}
         style={{
-          width: "min(94vw, 520px)",
-          aspectRatio: "1 / 1",
           display: "grid",
           gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
           gap: `${gapPx}px`,
           touchAction: "none",
         }}
-        className="relative mx-auto select-none"
+        className={`relative mx-auto select-none aspect-square ${
+          compact
+            ? "w-[min(90vw,360px)] lg:w-[clamp(270px,calc(100dvh-420px),390px)]"
+            : "w-[min(92vw,460px)] lg:w-[clamp(300px,calc(100dvh-260px),480px)]"
+        }`}
       >
         {grid.map((tile, index) => {
           const row = Math.floor(index / gridSize);
@@ -314,6 +317,7 @@ export default function Board({
           boardRef={boardRef}
           solvedPath={solvedPath}
           gridSize={gridSize}
+          gapPx={gapPx}
           active={phase === "solving"}
         />
       </div>

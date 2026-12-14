@@ -598,7 +598,7 @@ const GameRuntime = ({
         </div>
 
         {/* Dispatcher Container: Dedicated Cognitive Arena Stage */}
-        <div className="w-full flex-1 flex flex-col items-center justify-center min-h-[490px] rounded-2xl bg-gradient-to-b from-slate-50/70 via-white to-slate-50/30 border border-slate-200/80 p-4 sm:p-6 shadow-2xs relative overflow-hidden">
+        <div className="w-full flex-1 flex flex-col items-center justify-center min-h-[380px] lg:min-h-0 rounded-2xl bg-gradient-to-b from-slate-50/70 via-white to-slate-50/30 border border-slate-200/80 p-2.5 sm:p-4 shadow-2xs relative overflow-hidden">
           {/* Subtle ambient light aura */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-50/30 via-transparent to-transparent opacity-80" />
           

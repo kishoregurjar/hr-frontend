@@ -97,7 +97,7 @@ function TileComponent({
                   y1="50"
                   x2={pt.x}
                   y2={pt.y}
-                  stroke={isSolvedPath ? "#EFF6FF" : "#FFFFFF"}
+                  stroke="#FFFFFF"
                   strokeWidth="26"
                   strokeLinecap="butt"
                 />
@@ -107,7 +107,7 @@ function TileComponent({
               cx="50"
               cy="50"
               r="21"
-              fill={isSolvedPath ? "#EFF6FF" : "#FFFFFF"}
+              fill="#FFFFFF"
             />
           </>
         )}
@@ -164,7 +164,7 @@ function TileComponent({
                   y1="50"
                   x2={pt.x}
                   y2={pt.y}
-                  stroke={isSolvedPath ? "#EFF6FF" : "#FFFFFF"}
+                  stroke="#FFFFFF"
                   strokeWidth="34"
                   strokeLinecap="butt"
                 />
@@ -176,7 +176,7 @@ function TileComponent({
               y="33"
               width="34"
               height="34"
-              fill={isSolvedPath ? "#EFF6FF" : "#FFFFFF"}
+              fill="#FFFFFF"
             />
           </>
         )}

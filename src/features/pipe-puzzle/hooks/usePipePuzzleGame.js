@@ -6,6 +6,7 @@ import {
   DOT_ANIMATION_DURATION_MS,
   POST_SOLVE_DELAY_MS,
   POST_TIMEOUT_DELAY_MS,
+  SWAP_ANIMATION_DURATION_MS,
   normalizeDifficulty,
 } from "../lib/config";
 import {
@@ -57,7 +58,9 @@ export function usePipePuzzleGame({
       const reducedMotion =
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      const delay = reducedMotion ? 300 : DOT_ANIMATION_DURATION_MS + POST_SOLVE_DELAY_MS;
+      const delay = reducedMotion
+        ? 300
+        : SWAP_ANIMATION_DURATION_MS + DOT_ANIMATION_DURATION_MS + POST_SOLVE_DELAY_MS;
       transitionTimerRef.current = setTimeout(() => {
         dispatch({ type: "NEXT" });
       }, delay);

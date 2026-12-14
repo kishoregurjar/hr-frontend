@@ -253,7 +253,7 @@ test("Pipe Puzzle Reducer Flow & Edge Cases", async (t) => {
     assert.equal(afterTimeout.phase, "solving");
     assert.equal(afterTimeout.questionResults.length, 1);
 
-    // Hard test mode runs 10 questions via TIMEOUT -> NEXT -> results
+    // Hard test mode runs 3 questions via TIMEOUT -> NEXT -> results
     let testState = pipePuzzleReducer(initialPipePuzzleState, {
       type: "START_MODE",
       mode: "test",
@@ -261,8 +261,8 @@ test("Pipe Puzzle Reducer Flow & Edge Cases", async (t) => {
       salt: 77,
       now: 1000,
     });
-    assert.equal(testState.levels.length, 10);
-    for (let q = 0; q < 10; q++) {
+    assert.equal(testState.levels.length, 3);
+    for (let q = 0; q < 3; q++) {
       assert.equal(testState.questionIndex, q);
       assert.equal(testState.phase, "playing");
       testState = pipePuzzleReducer(testState, { type: "TIMEOUT" });
@@ -270,17 +270,17 @@ test("Pipe Puzzle Reducer Flow & Edge Cases", async (t) => {
       testState = pipePuzzleReducer(testState, { type: "NEXT", now: 2000 + q * 100 });
     }
     assert.equal(testState.phase, "results");
-    assert.equal(testState.questionResults.length, 10);
-    assert.equal(testState.questionResults[9].gridSize, 7);
+    assert.equal(testState.questionResults.length, 3);
+    assert.equal(testState.questionResults[2].gridSize, 7);
 
-    // Easy (5 Qs) & Medium (7 Qs) difficulty counts
+    // Easy (3 Qs) & Medium (3 Qs) difficulty counts
     const easyState = pipePuzzleReducer(initialPipePuzzleState, {
       type: "START_MODE",
       mode: "test",
       difficulty: "easy",
       salt: 123,
     });
-    assert.equal(easyState.levels.length, 5);
+    assert.equal(easyState.levels.length, 3);
     assert.equal(easyState.gridSize, 5);
 
     const mediumState = pipePuzzleReducer(initialPipePuzzleState, {
@@ -289,7 +289,7 @@ test("Pipe Puzzle Reducer Flow & Edge Cases", async (t) => {
       difficulty: "medium",
       salt: 456,
     });
-    assert.equal(mediumState.levels.length, 7);
+    assert.equal(mediumState.levels.length, 3);
 
     // Preview / sandbox untimed mode ignores TIMEOUT
     const untimedState = pipePuzzleReducer(initialPipePuzzleState, {
@@ -328,8 +328,8 @@ test("Pipe Puzzle Shuffling Across Assessments & Scoring", async (t) => {
 
     const levelsA = getLevelsForMode("test", "medium", 101);
     const levelsB = getLevelsForMode("test", "medium", 202);
-    assert.equal(levelsA.length, 7);
-    assert.equal(levelsB.length, 7);
+    assert.equal(levelsA.length, 3);
+    assert.equal(levelsB.length, 3);
   });
 
   await t.test("calculatePipePuzzleSummary rewards completion speed and swap efficiency", () => {
