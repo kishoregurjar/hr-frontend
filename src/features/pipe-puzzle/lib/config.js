@@ -6,8 +6,8 @@ export const TEST_COUNT = 3;
 export const PIPE_DIFFICULTIES = Object.freeze(["easy", "medium", "hard"]);
 export const DEFAULT_TEST_DIFFICULTY = "medium";
 
-export const DEFAULT_PRACTICE_TIME_LIMIT_SECONDS = 30;
-export const DEFAULT_TEST_TIME_LIMIT_SECONDS = 22;
+export const DEFAULT_PRACTICE_TIME_LIMIT_SECONDS = 40;
+export const DEFAULT_TEST_TIME_LIMIT_SECONDS = 60;
 
 export const DOT_ANIMATION_DURATION_MS = 1200;
 export const POST_SOLVE_DELAY_MS = 800;
@@ -66,44 +66,44 @@ export const PRACTICE_LEVELS = Object.freeze([
 const DIFFICULTY_VARIANT_POOLS = Object.freeze({
   easy: Object.freeze([
     [
-      { tier: 1, difficulty: "easy", gridSize: 5, emptyRatio: 0.48, minPathLength: 6, timeLimitSeconds: 25 },
-      { tier: 1, difficulty: "easy", gridSize: 5, emptyRatio: 0.44, minPathLength: 7, timeLimitSeconds: 25 },
+      { tier: 1, difficulty: "easy", gridSize: 5, emptyRatio: 0.48, minPathLength: 6, timeLimitSeconds: 40 },
+      { tier: 1, difficulty: "easy", gridSize: 5, emptyRatio: 0.44, minPathLength: 7, timeLimitSeconds: 40 },
     ],
     [
-      { tier: 2, difficulty: "easy", gridSize: 5, emptyRatio: 0.36, minPathLength: 7, timeLimitSeconds: 25 },
-      { tier: 2, difficulty: "easy", gridSize: 5, emptyRatio: 0.32, minPathLength: 8, timeLimitSeconds: 25 },
+      { tier: 2, difficulty: "easy", gridSize: 5, emptyRatio: 0.36, minPathLength: 7, timeLimitSeconds: 40 },
+      { tier: 2, difficulty: "easy", gridSize: 5, emptyRatio: 0.32, minPathLength: 8, timeLimitSeconds: 40 },
     ],
     [
-      { tier: 3, difficulty: "easy", gridSize: 5, emptyRatio: 0.26, minPathLength: 8, timeLimitSeconds: 25 },
-      { tier: 3, difficulty: "easy", gridSize: 5, emptyRatio: 0.22, minPathLength: 9, timeLimitSeconds: 25 },
+      { tier: 3, difficulty: "easy", gridSize: 5, emptyRatio: 0.26, minPathLength: 8, timeLimitSeconds: 40 },
+      { tier: 3, difficulty: "easy", gridSize: 5, emptyRatio: 0.22, minPathLength: 9, timeLimitSeconds: 40 },
     ],
   ]),
   medium: Object.freeze([
     [
-      { tier: 1, difficulty: "medium", gridSize: 5, emptyRatio: 0.22, minPathLength: 8, timeLimitSeconds: 22 },
-      { tier: 1, difficulty: "medium", gridSize: 5, emptyRatio: 0.16, minPathLength: 9, timeLimitSeconds: 22 },
+      { tier: 1, difficulty: "medium", gridSize: 5, emptyRatio: 0.22, minPathLength: 8, timeLimitSeconds: 60 },
+      { tier: 1, difficulty: "medium", gridSize: 5, emptyRatio: 0.16, minPathLength: 9, timeLimitSeconds: 60 },
     ],
     [
-      { tier: 2, difficulty: "medium", gridSize: 6, emptyRatio: 0.22, minPathLength: 11, timeLimitSeconds: 22 },
-      { tier: 2, difficulty: "medium", gridSize: 6, emptyRatio: 0.18, minPathLength: 12, timeLimitSeconds: 22 },
+      { tier: 2, difficulty: "medium", gridSize: 6, emptyRatio: 0.22, minPathLength: 11, timeLimitSeconds: 60 },
+      { tier: 2, difficulty: "medium", gridSize: 6, emptyRatio: 0.18, minPathLength: 12, timeLimitSeconds: 60 },
     ],
     [
-      { tier: 3, difficulty: "medium", gridSize: 6, emptyRatio: 0.12, minPathLength: 13, timeLimitSeconds: 22 },
-      { tier: 3, difficulty: "medium", gridSize: 6, emptyRatio: 0.08, minPathLength: 14, timeLimitSeconds: 22 },
+      { tier: 3, difficulty: "medium", gridSize: 6, emptyRatio: 0.12, minPathLength: 13, timeLimitSeconds: 60 },
+      { tier: 3, difficulty: "medium", gridSize: 6, emptyRatio: 0.08, minPathLength: 14, timeLimitSeconds: 60 },
     ],
   ]),
   hard: Object.freeze([
     [
-      { tier: 1, difficulty: "hard", gridSize: 6, emptyRatio: 0.14, minPathLength: 13, timeLimitSeconds: 20 },
-      { tier: 1, difficulty: "hard", gridSize: 6, emptyRatio: 0.09, minPathLength: 14, timeLimitSeconds: 20 },
+      { tier: 1, difficulty: "hard", gridSize: 6, emptyRatio: 0.14, minPathLength: 13, timeLimitSeconds: 90 },
+      { tier: 1, difficulty: "hard", gridSize: 6, emptyRatio: 0.09, minPathLength: 14, timeLimitSeconds: 90 },
     ],
     [
-      { tier: 2, difficulty: "hard", gridSize: 7, emptyRatio: 0.16, minPathLength: 15, timeLimitSeconds: 20 },
-      { tier: 2, difficulty: "hard", gridSize: 7, emptyRatio: 0.12, minPathLength: 16, timeLimitSeconds: 20 },
+      { tier: 2, difficulty: "hard", gridSize: 7, emptyRatio: 0.16, minPathLength: 15, timeLimitSeconds: 90 },
+      { tier: 2, difficulty: "hard", gridSize: 7, emptyRatio: 0.12, minPathLength: 16, timeLimitSeconds: 90 },
     ],
     [
-      { tier: 3, difficulty: "hard", gridSize: 7, emptyRatio: 0.08, minPathLength: 18, timeLimitSeconds: 20 },
-      { tier: 3, difficulty: "hard", gridSize: 7, emptyRatio: 0.05, minPathLength: 19, timeLimitSeconds: 20 },
+      { tier: 3, difficulty: "hard", gridSize: 7, emptyRatio: 0.08, minPathLength: 18, timeLimitSeconds: 90 },
+      { tier: 3, difficulty: "hard", gridSize: 7, emptyRatio: 0.05, minPathLength: 19, timeLimitSeconds: 90 },
     ],
   ]),
 });
@@ -122,19 +122,19 @@ export const DIFFICULTY_META = Object.freeze({
     label: "Easy",
     questionCount: TEST_COUNT,
     gridSummary: "5×5",
-    timePerQuestion: 25,
+    timePerQuestion: 40,
   },
   medium: {
     label: "Medium",
     questionCount: TEST_COUNT,
     gridSummary: "5×5 – 6×6",
-    timePerQuestion: 22,
+    timePerQuestion: 60,
   },
   hard: {
     label: "Hard",
     questionCount: TEST_COUNT,
     gridSummary: "6×6 – 7×7",
-    timePerQuestion: 20,
+    timePerQuestion: 90,
   },
 });
 

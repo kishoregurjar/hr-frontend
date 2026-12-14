@@ -45,9 +45,9 @@ export const GAME_DIFFICULTY_DURATIONS = Object.freeze({
     HARD: 5,       // 5.0 mins (300s) - 10 Queens complex board
   }),
   pipe: Object.freeze({
-    EASY: 2,       // 2.0 mins (120s) - 5x5 grids
-    MEDIUM: 3.5,   // 3.5 mins (210s) - 6x6 grids
-    HARD: 5,       // 5.0 mins (300s) - 7x7 grids
+    EASY: 2.5,     // 2.5 mins (150s) - 3x 5x5 grids (40s/Q + buffer)
+    MEDIUM: 3.5,   // 3.5 mins (210s) - 3x 5x5-6x6 grids (60s/Q + buffer)
+    HARD: 5,       // 5.0 mins (300s) - 3x 6x6-7x7 grids (90s/Q + buffer)
   }),
   card_match: Object.freeze({
     EASY: 1,       // 1.0 min (60s) - 8 cards (4 pairs)
