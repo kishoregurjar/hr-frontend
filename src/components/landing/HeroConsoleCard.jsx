@@ -46,12 +46,12 @@ export default function HeroConsoleCard() {
         </div>
 
         {/* 3 Telemetry Metrics */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 text-left">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 text-left">
           <div className="space-y-1">
             <p className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
               Total Score
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">
+            <p className="text-lg sm:text-2xl font-black text-slate-900 tabular-nums">
               98.4%
             </p>
             <p className="text-[10px] font-medium text-emerald-600 flex items-center gap-0.5">
@@ -63,7 +63,7 @@ export default function HeroConsoleCard() {
             <p className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
               Active Nodes
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">
+            <p className="text-lg sm:text-2xl font-black text-slate-900 tabular-nums">
               5/5
             </p>
             <p className="text-[10px] font-medium text-blue-600 flex items-center gap-1">
@@ -75,7 +75,7 @@ export default function HeroConsoleCard() {
             <p className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
               Security Index
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900">
+            <p className="text-lg sm:text-2xl font-black text-slate-900">
               Grade-A
             </p>
             <p className="text-[10px] font-medium text-slate-500 flex items-center gap-1">

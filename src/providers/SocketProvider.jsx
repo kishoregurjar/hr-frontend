@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { io } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
 import useSocketStore from "../store/useSocketStore";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -45,81 +44,101 @@ export function SocketProvider({ children }) {
           localStorage.getItem("jwt")
         : null);
 
-    const socketInstance = io(SOCKET_URL, {
-      auth: {
-        token: tokenToUse || "",
-      },
-      withCredentials: true,
-      transports: ["websocket", "polling"],
-    });
-
-    socketInstance.on("connect", () => {
-      setConnected(true);
-      setSocket(socketInstance);
-    });
-
-    socketInstance.on("disconnect", () => {
+    // Do not download socket.io-client or open sockets on public/unauthenticated routes
+    if (!isAuthenticated && !tokenToUse) {
       setConnected(false);
-    });
+      setSocket(null);
+      return;
+    }
 
-    // ==========================================
-    // Event Listeners
-    // ==========================================
+    let cancelled = false;
+    let socketInstance = null;
 
-    socketInstance.on("GAME_STATUS_UPDATED", (data) => {
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("GAME_STATUS_UPDATED", { detail: data }));
-      }
-      queryClient.invalidateQueries({ queryKey: ["games"] });
-    });
+    const connectSocket = async () => {
+      const { io } = await import("socket.io-client");
+      if (cancelled) return;
 
-    socketInstance.on("ATTEMPT_STARTED", (data) => {
-      // Refresh assessment results table
-      if (data?.assessmentId) {
-        queryClient.invalidateQueries({ queryKey: RESULT_QUERY_KEYS?.assessment ? RESULT_QUERY_KEYS.assessment(data.assessmentId) : ["results", data.assessmentId] });
-      }
-    });
+      socketInstance = io(SOCKET_URL, {
+        auth: {
+          token: tokenToUse || "",
+        },
+        withCredentials: true,
+        transports: ["websocket", "polling"],
+      });
 
-    socketInstance.on("ASSESSMENT_SUBMITTED", (data) => {
-      if (data?.assessmentId) {
-        queryClient.invalidateQueries({ queryKey: RESULT_QUERY_KEYS?.assessment ? RESULT_QUERY_KEYS.assessment(data.assessmentId) : ["results", data.assessmentId] });
-      }
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    });
+      socketInstance.on("connect", () => {
+        setConnected(true);
+        setSocket(socketInstance);
+      });
 
-    socketInstance.on("NEW_JOB_APPLICATION", (data) => {
-      if (data?.jobId) {
-        queryClient.invalidateQueries({ queryKey: HIRING_QUERY_KEYS?.candidates ? HIRING_QUERY_KEYS.candidates(data.jobId) : ["hiring", "candidates", data.jobId] });
-      }
-    });
+      socketInstance.on("disconnect", () => {
+        setConnected(false);
+      });
 
-    socketInstance.on("COMPANY_MEMBER_JOINED", (data) => {
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("COMPANY_MEMBER_JOINED"));
-        window.dispatchEvent(new Event("companyMemberJoined"));
-      }
-      queryClient.invalidateQueries({ queryKey: ["company"] });
-    });
+      // ==========================================
+      // Event Listeners
+      // ==========================================
 
-    socketInstance.on("SUPPORT_TICKET_CREATED", () => {
-      queryClient.invalidateQueries({ queryKey: SUPPORT_QUERY_KEYS.all });
-    });
+      socketInstance.on("GAME_STATUS_UPDATED", (data) => {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("GAME_STATUS_UPDATED", { detail: data }));
+        }
+        queryClient.invalidateQueries({ queryKey: ["games"] });
+      });
 
-    socketInstance.on("SUPPORT_TICKET_UPDATED", () => {
-      queryClient.invalidateQueries({ queryKey: SUPPORT_QUERY_KEYS.all });
-    });
+      socketInstance.on("ATTEMPT_STARTED", (data) => {
+        // Refresh assessment results table
+        if (data?.assessmentId) {
+          queryClient.invalidateQueries({ queryKey: RESULT_QUERY_KEYS?.assessment ? RESULT_QUERY_KEYS.assessment(data.assessmentId) : ["results", data.assessmentId] });
+        }
+      });
+
+      socketInstance.on("ASSESSMENT_SUBMITTED", (data) => {
+        if (data?.assessmentId) {
+          queryClient.invalidateQueries({ queryKey: RESULT_QUERY_KEYS?.assessment ? RESULT_QUERY_KEYS.assessment(data.assessmentId) : ["results", data.assessmentId] });
+        }
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      });
+
+      socketInstance.on("NEW_JOB_APPLICATION", (data) => {
+        if (data?.jobId) {
+          queryClient.invalidateQueries({ queryKey: HIRING_QUERY_KEYS?.candidates ? HIRING_QUERY_KEYS.candidates(data.jobId) : ["hiring", "candidates", data.jobId] });
+        }
+      });
+
+      socketInstance.on("COMPANY_MEMBER_JOINED", (data) => {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("COMPANY_MEMBER_JOINED"));
+          window.dispatchEvent(new Event("companyMemberJoined"));
+        }
+        queryClient.invalidateQueries({ queryKey: ["company"] });
+      });
+
+      socketInstance.on("SUPPORT_TICKET_CREATED", () => {
+        queryClient.invalidateQueries({ queryKey: SUPPORT_QUERY_KEYS.all });
+      });
+
+      socketInstance.on("SUPPORT_TICKET_UPDATED", () => {
+        queryClient.invalidateQueries({ queryKey: SUPPORT_QUERY_KEYS.all });
+      });
+    };
+
+    connectSocket();
 
     return () => {
-      socketInstance.off("connect");
-      socketInstance.off("disconnect");
-      socketInstance.off("GAME_STATUS_UPDATED");
-      socketInstance.off("ATTEMPT_STARTED");
-      socketInstance.off("ASSESSMENT_SUBMITTED");
-      socketInstance.off("NEW_JOB_APPLICATION");
-      socketInstance.off("COMPANY_MEMBER_JOINED");
-      socketInstance.off("SUPPORT_TICKET_CREATED");
-      socketInstance.off("SUPPORT_TICKET_UPDATED");
-      socketInstance.disconnect();
+      cancelled = true;
+      if (socketInstance) {
+        socketInstance.off("connect");
+        socketInstance.off("disconnect");
+        socketInstance.off("GAME_STATUS_UPDATED");
+        socketInstance.off("ATTEMPT_STARTED");
+        socketInstance.off("ASSESSMENT_SUBMITTED");
+        socketInstance.off("NEW_JOB_APPLICATION");
+        socketInstance.off("COMPANY_MEMBER_JOINED");
+        socketInstance.off("SUPPORT_TICKET_CREATED");
+        socketInstance.off("SUPPORT_TICKET_UPDATED");
+        socketInstance.disconnect();
+      }
     };
   }, [accessToken, isAuthenticated, queryClient, setSocket, setConnected]);
 

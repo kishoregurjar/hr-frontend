@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import dynamic from "next/dynamic";
 import {
   Gamepad2,
   Search,
@@ -13,7 +14,16 @@ import { useAuth } from "@/features/auth/context";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-import { GameStats, GameCard, GamePreviewModal, GameConfigModal } from "../components";
+import { GameStats, GameCard } from "../components";
+
+const GamePreviewModal = dynamic(
+  () => import("../components/GamePreviewModal/GamePreviewModal"),
+  { ssr: false }
+);
+const GameConfigModal = dynamic(
+  () => import("../components/GameConfigModal/GameConfigModal"),
+  { ssr: false }
+);
 import { useGamesQuery } from "../hooks";
 import { useAssessmentsQuery } from "@/features/assessment/hooks";
 import { getCompanyGameConfig } from "../utils/gameConfigStore";

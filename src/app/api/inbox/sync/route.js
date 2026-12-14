@@ -4,14 +4,22 @@ import tls from "tls";
 /**
  * Lightweight native Node.js TLS IMAP Client to fetch & parse emails from Gmail
  */
+function sanitizeImapCredential(value) {
+  return String(value || "")
+    .replace(/[\r\n\0]/g, "")
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"');
+}
+
 function fetchGmailInbox({ email, password, limit = 10, keywords = [] }) {
   return new Promise((resolve, reject) => {
-    const cleanPassword = String(password || "").replace(/\s+/g, "");
+    const cleanEmail = String(email || "").replace(/[\r\n\0\s]/g, "");
+    const cleanPassword = String(password || "").replace(/[\r\n\0\s]+/g, "");
     const client = tls.connect(
       {
         host: "imap.gmail.com",
         port: 993,
-        rejectUnauthorized: false,
+        rejectUnauthorized: true,
       },
       () => {
         // Connected to Gmail IMAP
@@ -35,11 +43,11 @@ function fetchGmailInbox({ email, password, limit = 10, keywords = [] }) {
     client.on("data", (chunk) => {
       buffer += chunk;
 
-      // 1. Initial Greeting -> LOGIN
+      // 1. Initial Greeting -> LOGIN (quoted & sanitized to prevent IMAP command injection)
       if (step === 0 && buffer.includes("* OK")) {
         step = 1;
         buffer = "";
-        sendCmd(`A01 LOGIN ${email} ${cleanPassword}`);
+        sendCmd(`A01 LOGIN "${sanitizeImapCredential(cleanEmail)}" "${sanitizeImapCredential(cleanPassword)}"`);
       }
 
       // 2. Logged in -> SELECT INBOX
@@ -153,24 +161,34 @@ function fetchGmailInbox({ email, password, limit = 10, keywords = [] }) {
  */
 export async function POST(req) {
   try {
+    const authHeader = req.headers.get("authorization") || "";
+    const hasBearer = authHeader.startsWith("Bearer ") && authHeader.length > 10;
+    const hasCookieToken = Boolean(req.cookies?.get("accessToken")?.value);
+    if (!hasBearer && !hasCookieToken) {
+      return NextResponse.json(
+        { success: false, message: "Authentication required." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
-    const email = body.email;
+    const email = typeof body.email === "string" ? body.email.trim() : "";
     const password = body.appPassword || body.password;
-    const keywords = body.keywords
+    const keywords = typeof body.keywords === "string"
       ? body.keywords.split(",").map((k) => k.trim()).filter(Boolean)
       : [];
 
-    if (!email) {
+    if (!email || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) {
       return NextResponse.json(
         {
           success: false,
-          message: "Account email address is required.",
+          message: "A valid account email address is required.",
         },
         { status: 400 }
       );
     }
 
-    if (!password) {
+    if (!password || typeof password !== "string") {
       return NextResponse.json(
         {
           success: false,
@@ -180,7 +198,10 @@ export async function POST(req) {
       );
     }
 
-    const limitCount = Number(body.limit) || 150;
+    const parsedLimit = Number(body.limit);
+    const limitCount = Number.isFinite(parsedLimit)
+      ? Math.min(200, Math.max(1, Math.floor(parsedLimit)))
+      : 150;
 
     const extractedEmails = await fetchGmailInbox({
       email,

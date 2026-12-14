@@ -245,29 +245,65 @@ export default function LandingFooter({ handleScrollTo }) {
               <span>Our Capabilities</span>
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
-              <li className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                Cognitive Game Suite (5 Games)
+              <li>
+                <a
+                  href="#games"
+                  onClick={(e) => handleScrollTo?.(e, "games")}
+                  className="hover:text-blue-400 transition-colors flex items-center gap-2"
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                  Cognitive Game Suite (5 Games)
+                </a>
               </li>
-              <li className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                Multi-Round Pipeline Automation
+              <li>
+                <a
+                  href="#workflow"
+                  onClick={(e) => handleScrollTo?.(e, "workflow")}
+                  className="hover:text-blue-400 transition-colors flex items-center gap-2"
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                  Multi-Round Pipeline Automation
+                </a>
               </li>
-              <li className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                Smart 40/60 AI Weighted Scoring
+              <li>
+                <a
+                  href="#preview"
+                  onClick={(e) => handleScrollTo?.(e, "preview")}
+                  className="hover:text-blue-400 transition-colors flex items-center gap-2"
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                  Smart 40/60 AI Weighted Scoring
+                </a>
               </li>
-              <li className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                Session Integrity & Anti-Cheat
+              <li>
+                <a
+                  href="#comparison"
+                  onClick={(e) => handleScrollTo?.(e, "comparison")}
+                  className="hover:text-blue-400 transition-colors flex items-center gap-2"
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                  Session Integrity &amp; Anti-Cheat
+                </a>
               </li>
-              <li className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                Real-Time Candidate Leaderboard
+              <li>
+                <a
+                  href="#preview"
+                  onClick={(e) => handleScrollTo?.(e, "preview")}
+                  className="hover:text-blue-400 transition-colors flex items-center gap-2"
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                  Real-Time Candidate Leaderboard
+                </a>
               </li>
-              <li className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                Automated Token Invitation Links
+              <li>
+                <a
+                  href="#pricing"
+                  onClick={(e) => handleScrollTo?.(e, "pricing")}
+                  className="hover:text-blue-400 transition-colors flex items-center gap-2"
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                  Dedicated Company Workspaces
+                </a>
               </li>
             </ul>
           </div>
@@ -302,7 +338,7 @@ export default function LandingFooter({ handleScrollTo }) {
               <div className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 text-emerald-500 flex-shrink-0" />
                 <span className="text-[11px] text-slate-400">
-                  <span className="text-emerald-400 font-semibold">Open</span> • Closes 7:30 pm
+                  <span className="text-emerald-400 font-semibold">Mon–Sat</span> • 9:00 AM – 7:30 PM IST
                 </span>
               </div>
 
@@ -333,21 +369,21 @@ export default function LandingFooter({ handleScrollTo }) {
           <p>© {new Date().getFullYear()} HireQuest Technologies. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-slate-400">
-            <a href="#" className="hover:text-blue-400 transition-colors">
+            <Link href="/privacy" className="hover:text-blue-400 transition-colors">
               Privacy Policy
-            </a>
+            </Link>
             <span className="text-slate-700 hidden sm:inline">•</span>
-            <a href="#" className="hover:text-blue-400 transition-colors">
+            <Link href="/terms" className="hover:text-blue-400 transition-colors">
               Terms of Service
-            </a>
+            </Link>
             <span className="text-slate-700 hidden sm:inline">•</span>
-            <a href="#" className="hover:text-blue-400 transition-colors">
-              Security & Compliance
-            </a>
+            <Link href="/security" className="hover:text-blue-400 transition-colors">
+              Security &amp; Compliance
+            </Link>
             <span className="text-slate-700 hidden sm:inline">•</span>
-            <a href="#" className="hover:text-blue-400 transition-colors">
+            <Link href="/privacy#cookies" className="hover:text-blue-400 transition-colors">
               Cookie Controls
-            </a>
+            </Link>
           </div>
         </div>
       </div>

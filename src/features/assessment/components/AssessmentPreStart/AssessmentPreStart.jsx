@@ -33,6 +33,7 @@ import {
   extractFaceDescriptor,
   loadFaceApiModels,
 } from "../../utils/faceMatching";
+import { acquireMediaPipeLogFilter } from "../../utils/mediaPipeLogFilter";
 
 export default function AssessmentPreStart({
   token = "",
@@ -194,6 +195,10 @@ export default function AssessmentPreStart({
     (assessment?.showPoweredByHireQuest ??
       assessment?.company?.showPoweredByHireQuest ??
       assessment?.createdBy?.company?.showPoweredByHireQuest) !== false;
+
+  useEffect(() => {
+    return acquireMediaPipeLogFilter();
+  }, []);
 
   useEffect(() => {
     if (faviconUrl && typeof document !== "undefined") {

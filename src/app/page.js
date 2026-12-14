@@ -1,18 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import {
-  LandingHeader,
-  HeroSection,
-  CyberWaveGrid,
-  ServicesSection,
-  PricingSection,
-  AboutSection,
-  FaqSection,
-  ContactSection,
-  LandingFooter,
-} from "@/components/landing";
+import LandingHeader from "@/components/landing/LandingHeader";
+import HeroSection from "@/components/landing/HeroSection";
+import GamesShowcaseSection from "@/components/landing/GamesShowcaseSection";
+import WorkflowAndPreviewSection from "@/components/landing/WorkflowAndPreviewSection";
+import ServicesSection from "@/components/landing/ServicesSection";
+import UseCasesAndComparisonSection from "@/components/landing/UseCasesAndComparisonSection";
+import PricingSection from "@/components/landing/PricingSection";
+import AboutSection from "@/components/landing/AboutSection";
+import FaqSection from "@/components/landing/FaqSection";
+import ContactSection from "@/components/landing/ContactSection";
+import LandingFooter from "@/components/landing/LandingFooter";
+
+const CyberWaveGrid = dynamic(() => import("@/components/landing/CyberWaveGrid"), {
+  ssr: false,
+});
 
 export default function Home() {
   const router = useRouter();
@@ -84,7 +89,10 @@ export default function Home() {
         <HeroSection />
       </div>
 
-      <ServicesSection />
+      <GamesShowcaseSection />
+      <WorkflowAndPreviewSection />
+      <ServicesSection handleScrollTo={handleScrollTo} />
+      <UseCasesAndComparisonSection />
       <PricingSection handleScrollTo={handleScrollTo} />
       <AboutSection />
       <FaqSection />

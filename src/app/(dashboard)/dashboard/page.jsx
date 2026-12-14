@@ -26,27 +26,33 @@ export default function DashboardPage() {
     (typeof window !== "undefined" ? localStorage.getItem("companyName") : null) ||
     "Facebook Company";
 
-  // ── Parallax Scroll Handler (Background & Foreground at different speeds) ──
+  const scrollRafRef = useRef(null);
+
+  // ── Parallax Scroll Handler (rAF-throttled for smooth 60fps frames) ──
   const handleScroll = () => {
-    const scrollY = scrollContainerRef.current?.scrollTop || 0;
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const scrollY = scrollContainerRef.current?.scrollTop || 0;
 
-    // 1. Far background decorative rings & ambient orbs inside the hero banner (slowest, 0.58x counter-lag)
-    if (farBgRef.current) {
-      const orbTranslate = scrollY * 0.58;
-      const orbRotate = scrollY * 0.05;
-      const orbScale = 1 + scrollY * 0.0003;
-      farBgRef.current.style.transform = `translate3d(0, ${orbTranslate}px, 0) scale(${orbScale}) rotate(${orbRotate}deg)`;
-    }
+      // 1. Far background decorative rings & ambient orbs inside the hero banner (slowest, 0.58x counter-lag)
+      if (farBgRef.current) {
+        const orbTranslate = scrollY * 0.58;
+        const orbRotate = scrollY * 0.05;
+        const orbScale = 1 + scrollY * 0.0003;
+        farBgRef.current.style.transform = `translate3d(0, ${orbTranslate}px, 0) scale(${orbScale}) rotate(${orbRotate}deg)`;
+      }
 
-    // 2. Midground Hero Content: Title, subtitle, badge (0.42x counter-lag + 3D depth push)
-    if (midHeroRef.current) {
-      const heroProgress = Math.min(scrollY / 450, 1);
-      const heroTranslate = scrollY * 0.42;
-      const heroOpacity = Math.max(1 - heroProgress * 0.75, 0.2);
-      const heroScale = 1 - heroProgress * 0.06;
-      midHeroRef.current.style.transform = `translate3d(0, ${heroTranslate}px, 0) scale(${heroScale})`;
-      midHeroRef.current.style.opacity = heroOpacity;
-    }
+      // 2. Midground Hero Content: Title, subtitle, badge (0.42x counter-lag + 3D depth push)
+      if (midHeroRef.current) {
+        const heroProgress = Math.min(scrollY / 450, 1);
+        const heroTranslate = scrollY * 0.42;
+        const heroOpacity = Math.max(1 - heroProgress * 0.75, 0.2);
+        const heroScale = 1 - heroProgress * 0.06;
+        midHeroRef.current.style.transform = `translate3d(0, ${heroTranslate}px, 0) scale(${heroScale})`;
+        midHeroRef.current.style.opacity = heroOpacity;
+      }
+    });
   };
 
   return (

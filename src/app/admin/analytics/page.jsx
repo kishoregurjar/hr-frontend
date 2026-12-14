@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import {
   Gamepad2,
   Loader2,
@@ -16,21 +17,34 @@ import {
   FileSpreadsheet,
   FileText,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-} from "recharts";
 import AdminHeader from "@/components/admin/AdminHeader";
+
+const ChartFallback = () => (
+  <div className="h-full w-full flex items-center justify-center">
+    <Loader2 className="h-5 w-5 text-blue-500 animate-spin" />
+  </div>
+);
+
+const CandidateActivityChart = dynamic(
+  () => import("@/components/admin/AdminAnalyticsCharts").then((m) => m.CandidateActivityChart),
+  { ssr: false, loading: ChartFallback }
+);
+const TestCompletionChart = dynamic(
+  () => import("@/components/admin/AdminAnalyticsCharts").then((m) => m.TestCompletionChart),
+  { ssr: false, loading: ChartFallback }
+);
+const AverageScoreChart = dynamic(
+  () => import("@/components/admin/AdminAnalyticsCharts").then((m) => m.AverageScoreChart),
+  { ssr: false, loading: ChartFallback }
+);
+const CompletionRateChart = dynamic(
+  () => import("@/components/admin/AdminAnalyticsCharts").then((m) => m.CompletionRateChart),
+  { ssr: false, loading: ChartFallback }
+);
+const GameUsageBarChart = dynamic(
+  () => import("@/components/admin/AdminAnalyticsCharts").then((m) => m.GameUsageBarChart),
+  { ssr: false, loading: ChartFallback }
+);
 import {
   getAdminAnalytics,
   getAdminGames,
@@ -461,40 +475,10 @@ export default function AdminAnalyticsPage() {
               </div>
             ) : (
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trends?.candidateActivity || []}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={formatDisplayDate}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
-                    />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <Tooltip
-                      labelFormatter={formatDisplayDate}
-                      contentStyle={{ borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-                    <Area
-                      type="monotone"
-                      dataKey="started"
-                      name="Started Candidates"
-                      stroke="#4f46e5"
-                      fill="#818cf8"
-                      fillOpacity={0.2}
-                      strokeWidth={2}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="completed"
-                      name="Completed Tests"
-                      stroke="#10b981"
-                      fill="#34d399"
-                      fillOpacity={0.2}
-                      strokeWidth={2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <CandidateActivityChart
+                  data={trends?.candidateActivity || []}
+                  formatDisplayDate={formatDisplayDate}
+                />
               </div>
             )}
           </div>
@@ -527,38 +511,10 @@ export default function AdminAnalyticsPage() {
               </div>
             ) : (
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={trends?.testCompletion || []}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={formatDisplayDate}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
-                    />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <Tooltip
-                      labelFormatter={formatDisplayDate}
-                      contentStyle={{ borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-                    <Line
-                      type="monotone"
-                      dataKey="started"
-                      name="Started Attempts"
-                      stroke="#2563eb"
-                      strokeWidth={2}
-                      dot={{ r: 3 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="submitted"
-                      name="Submitted Attempts"
-                      stroke="#0d9488"
-                      strokeWidth={2}
-                      dot={{ r: 3 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                <TestCompletionChart
+                  data={trends?.testCompletion || []}
+                  formatDisplayDate={formatDisplayDate}
+                />
               </div>
             )}
           </div>
@@ -591,30 +547,10 @@ export default function AdminAnalyticsPage() {
               </div>
             ) : (
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={trends?.averageScore || []}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={formatDisplayDate}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
-                    />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <Tooltip
-                      labelFormatter={formatDisplayDate}
-                      formatter={(val) => [`${val}%`, "Average Score"]}
-                      contentStyle={{ borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="averageScore"
-                      name="Average Score"
-                      stroke="#8b5cf6"
-                      strokeWidth={2.5}
-                      dot={{ r: 3 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                <AverageScoreChart
+                  data={trends?.averageScore || []}
+                  formatDisplayDate={formatDisplayDate}
+                />
               </div>
             )}
           </div>
@@ -647,31 +583,10 @@ export default function AdminAnalyticsPage() {
               </div>
             ) : (
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trends?.completionRate || []}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={formatDisplayDate}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
-                    />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <Tooltip
-                      labelFormatter={formatDisplayDate}
-                      formatter={(val) => [`${val}%`, "Completion Rate"]}
-                      contentStyle={{ borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="completionRate"
-                      name="Completion Rate"
-                      stroke="#f59e0b"
-                      fill="#fbbf24"
-                      fillOpacity={0.2}
-                      strokeWidth={2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <CompletionRateChart
+                  data={trends?.completionRate || []}
+                  formatDisplayDate={formatDisplayDate}
+                />
               </div>
             )}
           </div>
@@ -703,18 +618,7 @@ export default function AdminAnalyticsPage() {
             <div className="space-y-6">
               {/* Horizontal Bar Chart Visualization */}
               <div className="h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={games} layout="vertical" margin={{ left: 20, right: 30 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 11, fill: "#334155", fontWeight: 600 }} />
-                    <Tooltip
-                      formatter={(val) => [`${val} Assessments`, "Test Volume"]}
-                      contentStyle={{ borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-                    />
-                    <Bar dataKey="assessmentsUsedIn" fill="#3b82f6" radius={[0, 8, 8, 0]} barSize={20} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <GameUsageBarChart games={games} />
               </div>
 
               {/* Game Cards Grid */}

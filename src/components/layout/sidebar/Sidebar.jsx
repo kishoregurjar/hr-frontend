@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -26,7 +27,11 @@ import {
 import { useAuth } from "@/features/auth/context";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import AccountSettingsModal from "@/components/common/AccountSettingsModal/AccountSettingsModal";
+
+const AccountSettingsModal = dynamic(
+  () => import("@/components/common/AccountSettingsModal/AccountSettingsModal"),
+  { ssr: false }
+);
 import {
   Dialog,
   DialogContent,
@@ -432,11 +437,13 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
         </div>
       </aside>
 
-      {/* ── Account Settings Modal ── */}
-      <AccountSettingsModal
-        isOpen={showAccountSettings}
-        onClose={() => setShowAccountSettings(false)}
-      />
+      {/* ── Account Settings Modal (Lazy loaded only when opened) ── */}
+      {showAccountSettings && (
+        <AccountSettingsModal
+          isOpen={showAccountSettings}
+          onClose={() => setShowAccountSettings(false)}
+        />
+      )}
 
       {/* ── Logout Confirmation Dialog Modal ── */}
       <Dialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>

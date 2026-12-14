@@ -55,10 +55,10 @@ export default function ContactSection() {
             Get in Touch
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Contact Our HR Support Team
+            Contact Our Sales &amp; Support Team
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm">
-            Have questions about enterprise custom pipelines or onboarding? Reach out to us anytime.
+            Have questions about enterprise custom pipelines, pricing, or workspace onboarding? Reach out to us anytime.
           </p>
         </div>
 
@@ -81,8 +81,8 @@ export default function ContactSection() {
                 <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <div>
-                <h4 className="font-bold text-slate-900 text-xs sm:text-sm">Live Assistance</h4>
-                <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">Available Mon-Fri 9:00 AM - 6:00 PM IST</p>
+                <h4 className="font-bold text-slate-900 text-xs sm:text-sm">Support Hours</h4>
+                <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">Mon–Sat, 9:00 AM – 7:30 PM IST</p>
               </div>
             </div>
 

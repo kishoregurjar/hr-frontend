@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,11 +10,18 @@ import HeroConsoleCard from "./HeroConsoleCard";
 
 export default function HeroSection() {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const showAuthed = mounted && !isLoading && isAuthenticated && Boolean(user);
 
   const isSuperAdmin =
     user?.role === "SUPER_ADMIN" ||
     user?.role === "PLATFORM_ADMIN" ||
-    user?.email?.toLowerCase()?.includes("admin");
+    user?.isSuperAdmin === true;
 
   return (
     <main className="relative grid gap-8 lg:gap-12 lg:grid-cols-2 items-center min-h-[calc(100vh-140px)] py-8">
@@ -38,8 +46,8 @@ export default function HeroSection() {
           </p>
         </div>
 
-        <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-4">
-          {!isLoading && isAuthenticated && user ? (
+        <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-3 sm:gap-4">
+          {showAuthed ? (
             <Link
               href={isSuperAdmin ? "/admin" : ROUTES.DASHBOARD}
               className={buttonVariants({
@@ -59,7 +67,7 @@ export default function HeroSection() {
             </Link>
           ) : (
             <Link
-              href="/login"
+              href="/register?plan=DEMO"
               className={buttonVariants({
                 variant: "default",
                 size: "lg",
@@ -67,7 +75,7 @@ export default function HeroSection() {
                   "w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold tracking-wide text-xs sm:text-sm px-7 sm:px-9 py-5 sm:py-6 rounded-full shadow-lg hover:shadow-blue-500/25 transition-all hover:scale-105 justify-center gap-2 cursor-pointer",
               })}
             >
-              <span>SIGN IN TO WORKSPACE</span>
+              <span>START 30-DAY FREE TRIAL</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           )}
@@ -83,6 +91,32 @@ export default function HeroSection() {
           >
             <span>VIEW PRICING & PLANS</span>
           </a>
+        </div>
+
+        {/* Platform Highlights & Workspace Sign-In */}
+        <div className="pt-2 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+              5 Cognitive Games
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              AI Face &amp; Tab Proctoring
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              Dedicated Company Subdomains
+            </span>
+          </div>
+          {!showAuthed && (
+            <p className="text-xs text-slate-500">
+              Already have a workspace?{" "}
+              <Link href="/login" className="font-bold text-blue-600 hover:text-blue-700 underline underline-offset-4">
+                Sign in to your account →
+              </Link>
+            </p>
+          )}
         </div>
       </div>
 

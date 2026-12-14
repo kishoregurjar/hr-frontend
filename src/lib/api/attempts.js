@@ -912,21 +912,11 @@ export const submitAttempt = async ({ attemptId, assessment, responses, gameResu
  * Step 3: Send Candidate Email OTP — POST /api/v1/attempts/candidate/send-otp
  */
 export const sendCandidateOtp = async ({ email, invitationToken }) => {
-  try {
-    const res = await axiosClient.post("/attempts/candidate/send-otp", {
-      email,
-      invitationToken,
-    });
-    return res?.data || res;
-  } catch (err) {
-    console.warn("Live sendCandidateOtp API:", err.message);
-    // Dev/fallback simulation if mail service is not configured
-    return {
-      success: true,
-      message: "Verification OTP sent to " + email,
-      devOtp: "123456",
-    };
-  }
+  const res = await axiosClient.post("/attempts/candidate/send-otp", {
+    email,
+    invitationToken,
+  });
+  return res?.data || res;
 };
 
 /**

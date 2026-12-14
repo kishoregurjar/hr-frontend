@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Papa from "papaparse";
 import {
   UploadCloud,
   FileSpreadsheet,
@@ -119,31 +118,37 @@ const BulkQuestionImportDialog = () => {
   };
 
   // Handle CSV file selection and parsing
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setFileName(file.name);
     setIsParsing(true);
 
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: "greedy",
-      dynamicTyping: false,
-      complete: (results) => {
-        setIsParsing(false);
-        if (!results.data || results.data.length === 0) {
-          toast.error("CSV file is empty or could not be parsed.");
-          return;
-        }
+    try {
+      const { default: Papa } = await import("papaparse");
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: "greedy",
+        dynamicTyping: false,
+        complete: (results) => {
+          setIsParsing(false);
+          if (!results.data || results.data.length === 0) {
+            toast.error("CSV file is empty or could not be parsed.");
+            return;
+          }
 
-        processRawRows(results.data);
-      },
-      error: (error) => {
-        setIsParsing(false);
-        toast.error(`CSV Parsing error: ${error.message}`);
-      },
-    });
+          processRawRows(results.data);
+        },
+        error: (error) => {
+          setIsParsing(false);
+          toast.error(`CSV Parsing error: ${error.message}`);
+        },
+      });
+    } catch (error) {
+      setIsParsing(false);
+      toast.error(`Failed to load CSV parser: ${error?.message || "Unknown error"}`);
+    }
   };
 
   // Convert raw CSV rows to structured question records with auto-classification

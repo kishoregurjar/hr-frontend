@@ -1,11 +1,11 @@
-import Papa from "papaparse";
-
 import {
   CANDIDATE_CSV_MAX_ROWS,
   CANDIDATE_CSV_REQUIRED_HEADERS,
 } from "../constants";
 
-export const parseCandidateCsv = (file) => {
+export const parseCandidateCsv = async (file) => {
+  const { default: Papa } = await import("papaparse");
+
   return new Promise((resolve, reject) => {
     Papa.parse(file, {
       header: true,

@@ -16,7 +16,7 @@ const Providers = ({ children }) => {
             staleTime: 5 * 60 * 1000, // 5 minutes cache
             gcTime: 10 * 60 * 1000,    // 10 minutes garbage collection
             refetchOnWindowFocus: false, // Freeze repetitive tab focus API calls
-            refetchOnMount: false,       // Use cached data on mount if fresh
+            refetchOnMount: true,        // Use fresh cache on mount, refetch only if stale/invalidated
             refetchOnReconnect: false,   // Don't spam APIs on network reconnect
             retry: 1,                    // Only retry once on failure
           },

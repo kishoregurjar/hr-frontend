@@ -274,6 +274,13 @@ export default function PricingSection({ handleScrollTo }) {
             Only pay for the quotas your organization needs.
           </p>
 
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] font-semibold text-slate-600">
+            <span className="rounded-full bg-white border border-slate-200 px-3 py-1 shadow-2xs">Custom Company Subdomain</span>
+            <span className="rounded-full bg-white border border-slate-200 px-3 py-1 shadow-2xs">AI Face &amp; Tab Proctoring</span>
+            <span className="rounded-full bg-white border border-slate-200 px-3 py-1 shadow-2xs">Multi-Round Pipelines</span>
+            <span className="rounded-full bg-white border border-slate-200 px-3 py-1 shadow-2xs">CSV &amp; Email Resume Import</span>
+          </div>
+
           {/* Luxury Floating Billing Cycle Switcher */}
           <div className="pt-2 flex items-center justify-center">
             <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-slate-100/90 border border-slate-200/80 shadow-inner backdrop-blur-md">

@@ -66,6 +66,8 @@ const DashboardLayout = ({ children }) => {
       initialStatus === "CANCELLED"
     ) {
       setIsPlanExpired(true);
+    } else if (initialStatus) {
+      setIsPlanExpired(false);
     }
 
     window.addEventListener("hirequest:plan-expired", handlePlanExpired);

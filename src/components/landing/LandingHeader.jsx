@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, X, ArrowRight, ShieldCheck, LayoutDashboard } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -12,11 +13,18 @@ export default function LandingHeader({
   handleScrollTo,
 }) {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const showAuthed = mounted && !isLoading && isAuthenticated && Boolean(user);
 
   const isSuperAdmin =
     user?.role === "SUPER_ADMIN" ||
     user?.role === "PLATFORM_ADMIN" ||
-    user?.email?.toLowerCase()?.includes("admin");
+    user?.isSuperAdmin === true;
 
   const dashboardHref = isSuperAdmin ? "/admin" : ROUTES.DASHBOARD;
   const dashboardLabel = isSuperAdmin ? "Admin Console" : "Go to Dashboard";
@@ -35,13 +43,20 @@ export default function LandingHeader({
         </Link>
 
         {/* Navigation Links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-semibold text-slate-600">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-xs lg:text-sm font-semibold text-slate-600">
           <a
-            href="#about"
-            onClick={(e) => handleScrollTo(e, "about")}
+            href="#games"
+            onClick={(e) => handleScrollTo(e, "games")}
             className="hover:text-blue-600 transition-colors"
           >
-            ABOUT US
+            GAMES
+          </a>
+          <a
+            href="#workflow"
+            onClick={(e) => handleScrollTo(e, "workflow")}
+            className="hover:text-blue-600 transition-colors"
+          >
+            HOW IT WORKS
           </a>
           <a
             href="#services"
@@ -75,7 +90,7 @@ export default function LandingHeader({
 
         {/* Right Action buttons */}
         <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-          {!isLoading && isAuthenticated && user ? (
+          {showAuthed ? (
             <Link
               href={dashboardHref}
               className={buttonVariants({
@@ -125,11 +140,18 @@ export default function LandingHeader({
       {mobileMenuOpen && (
         <div className="md:hidden mt-2 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-blue-100 shadow-lg space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
           <a
-            href="#about"
-            onClick={(e) => handleScrollTo(e, "about")}
+            href="#games"
+            onClick={(e) => handleScrollTo(e, "games")}
             className="block font-semibold text-sm text-slate-700 hover:text-blue-600 py-1.5 px-2 rounded-lg hover:bg-blue-50"
           >
-            ABOUT US
+            GAMES
+          </a>
+          <a
+            href="#workflow"
+            onClick={(e) => handleScrollTo(e, "workflow")}
+            className="block font-semibold text-sm text-slate-700 hover:text-blue-600 py-1.5 px-2 rounded-lg hover:bg-blue-50"
+          >
+            HOW IT WORKS
           </a>
           <a
             href="#services"

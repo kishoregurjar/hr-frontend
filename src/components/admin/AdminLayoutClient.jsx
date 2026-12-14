@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, createContext, useContext, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, createContext, useContext, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -24,9 +24,7 @@ export default function AdminLayoutClient({ children }) {
   const isSuperAdmin =
     user?.role === "SUPER_ADMIN" ||
     user?.role === "PLATFORM_ADMIN" ||
-    user?.role === "ADMIN" ||
-    user?.email?.toLowerCase()?.includes("admin") ||
-    user?.isSuperAdmin;
+    user?.isSuperAdmin === true;
 
   const [mounted, setMounted] = useState(false);
 
@@ -44,6 +42,19 @@ export default function AdminLayoutClient({ children }) {
     }
   }, [mounted, isAuthenticated, isSuperAdmin, isLoading, router]);
 
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => !prev);
+  }, []);
+
+  const navContextValue = useMemo(
+    () => ({
+      sidebarOpen,
+      setSidebarOpen,
+      toggleSidebar,
+    }),
+    [sidebarOpen, toggleSidebar]
+  );
+
   // Loading state while verifying auth
   if (!mounted || isLoading) {
     return (
@@ -60,13 +71,7 @@ export default function AdminLayoutClient({ children }) {
   }
 
   return (
-    <AdminNavContext.Provider
-      value={{
-        sidebarOpen,
-        setSidebarOpen,
-        toggleSidebar: () => setSidebarOpen((prev) => !prev),
-      }}
-    >
+    <AdminNavContext.Provider value={navContextValue}>
       <Suspense fallback={null}>
         <AdminWelcomeOverlay />
       </Suspense>

@@ -8,6 +8,8 @@ const services = [
     description:
       "Evaluate candidate memory, spatial logic, and deduction speed with 5 interactive cognitive games.",
     tag: "Gamified Screening",
+    href: "#games",
+    actionLabel: "Explore 5 Games",
   },
   {
     icon: Zap,
@@ -15,6 +17,8 @@ const services = [
     description:
       "Automate candidate pipeline advancement from Round 1 Screening to Technical Assessments and Interviews.",
     tag: "Workflow Automation",
+    href: "#workflow",
+    actionLabel: "See Workflow",
   },
   {
     icon: Brain,
@@ -22,6 +26,8 @@ const services = [
     description:
       "Customizable 40/60 scoring engine calculating weighted percentiles and detailed section scorecards.",
     tag: "AI Scoring",
+    href: "#preview",
+    actionLabel: "View Scorecard",
   },
   {
     icon: ShieldAlert,
@@ -29,10 +35,12 @@ const services = [
     description:
       "Non-punitive tab switch, focus loss, and fullscreen exit logging for HR candidate context review.",
     tag: "Proctoring Context",
+    href: "#comparison",
+    actionLabel: "See Integrity Details",
   },
 ];
 
-export default function ServicesSection() {
+export default function ServicesSection({ handleScrollTo }) {
   return (
     <section id="services" className="bg-white/80 py-14 sm:py-20 border-t border-blue-100">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 space-y-8 sm:space-y-12">
@@ -74,13 +82,16 @@ export default function ServicesSection() {
                   </div>
                 </div>
 
-                {/* TechTantra Style Learn More + Expanding Dash */}
-                <div className="pt-5 border-t border-slate-100 flex items-center justify-between mt-4">
-                  <span className="text-xs font-semibold text-slate-400 group-hover:text-blue-600 transition-colors">
-                    Learn More
+                <a
+                  href={item.href}
+                  onClick={(e) => handleScrollTo?.(e, item.href.replace("#", ""))}
+                  className="pt-5 border-t border-slate-100 flex items-center justify-between mt-4 cursor-pointer"
+                >
+                  <span className="text-xs font-semibold text-slate-500 group-hover:text-blue-600 transition-colors">
+                    {item.actionLabel}
                   </span>
                   <span className="w-6 h-0.5 bg-slate-200 group-hover:w-10 group-hover:bg-blue-600 transition-all duration-300 rounded-full" />
-                </div>
+                </a>
               </TiltGlowCard>
             );
           })}

@@ -302,9 +302,16 @@ export const syncEmailApplications = async (config = {}) => {
   // 1. If App Password is provided, use live Gmail IMAP extraction
   if (config?.appPassword) {
     try {
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("hirequest_token") || localStorage.getItem("token") || localStorage.getItem("accessToken")
+          : null;
       const imapRes = await fetch("/api/inbox/sync", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           email: config.email || "",
           appPassword: config.appPassword,

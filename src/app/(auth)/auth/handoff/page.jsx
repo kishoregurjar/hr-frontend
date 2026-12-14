@@ -30,8 +30,9 @@ function HandoffContent() {
 
         if (accessToken && user) {
           setAuthSession(accessToken, user, refreshToken);
-          // Clean redirect without retaining ticket in browser history
-          window.location.replace(redirect.startsWith("/") ? redirect : "/dashboard");
+          // Clean redirect without retaining ticket in browser history (block protocol-relative //evil.com)
+          const isSafeRelativeRedirect = redirect.startsWith("/") && !redirect.startsWith("//");
+          window.location.replace(isSafeRelativeRedirect ? redirect : "/dashboard");
         } else {
           throw new Error("Invalid session payload received.");
         }

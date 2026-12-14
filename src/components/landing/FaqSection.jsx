@@ -7,22 +7,42 @@ const faqs = [
   {
     question: "How do game-based assessments evaluate candidates?",
     answer:
-      "Game-based assessments measure core cognitive traits such as working memory, spatial reasoning, numerical reaction speed, and logical deduction under timed conditions.",
+      "Game-based assessments measure core cognitive traits such as working memory, spatial reasoning, pattern recognition, and logical deduction under timed conditions.",
+  },
+  {
+    question: "How does HireQuest prevent AI tools like ChatGPT from being used to cheat?",
+    answer:
+      "Our interactive visual puzzles (Zip Pathfinder, Tango, Mahjong, Queens, and Mini Sudoku) rely on timed spatial and multi-step board manipulation rather than static text prompts—making copy-paste AI cheating ineffective.",
   },
   {
     question: "Can HR customize question and game weightage?",
     answer:
-      "Yes! HR recruiters can adjust quiz weightage (e.g. 40%) and game weightage (e.g. 60%) in the Assessment Settings step to match role requirements.",
+      "Yes! HR recruiters can adjust quiz weightage (e.g. 40%) and game weightage (e.g. 60%) in the Assessment Settings step, along with Easy/Medium/Hard difficulty per company.",
   },
   {
-    question: "Are tab switches recorded during candidate tests?",
+    question: "Are tab switches and webcam signals recorded during candidate tests?",
     answer:
-      "Yes. HireQuest non-punitively tracks tab switches, window blur events, and fullscreen exits, presenting an Integrity Signal Summary for HR review.",
+      "Yes. HireQuest captures pre-test camera face verification and non-punitively logs tab switches, window blur events, and fullscreen exits into an Integrity Signal Summary for HR review.",
+  },
+  {
+    question: "What devices and browsers can candidates use?",
+    answer:
+      "Candidates can take assessments directly from modern desktop or mobile browsers (Chrome, Edge, Safari, Firefox) with no software installation required.",
+  },
+  {
+    question: "Does every company get an isolated workspace and custom subdomain?",
+    answer:
+      "Yes. Each company receives dedicated multi-tenant data isolation, custom branding/logo settings, and a dedicated workspace subdomain (e.g. yourcompany.hirequest.com).",
   },
   {
     question: "How long are candidate assessment links valid?",
     answer:
-      "Candidate invitation links are valid for 3 days by default. HR can easily resend expired links to generate a new valid token.",
+      "Candidate invitation links are valid for 3 days by default. HR can easily resend expired links or bulk-invite candidates via CSV and email inbox parsing.",
+  },
+  {
+    question: "Can we run multi-round pipelines from screening to interviews?",
+    answer:
+      "Yes. You can advance shortlisted candidates from Round 1 Screening into Technical Assessments and Interviews with automated notifications and unified scorecards.",
   },
 ];
 

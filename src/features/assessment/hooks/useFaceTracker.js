@@ -9,24 +9,7 @@ import {
   compareFaceDescriptors,
   loadFaceApiModels,
 } from "../utils/faceMatching";
-
-// Suppress internal C++/WASM "INFO: Created TensorFlow Lite..." messages from popping Next.js dev overlay
-if (typeof window !== "undefined") {
-  const originalConsoleError = console.error;
-  console.error = function (...args) {
-    const firstArg = args[0] ? String(args[0]) : "";
-    if (
-      firstArg.includes("Created TensorFlow Lite") ||
-      firstArg.includes("XNNPACK delegate") ||
-      firstArg.includes("INFO: Created") ||
-      firstArg.includes("GL_INVALID_ENUM")
-    ) {
-      // Suppress WASM internal info messages
-      return;
-    }
-    return originalConsoleError.apply(console, args);
-  };
-}
+import { acquireMediaPipeLogFilter } from "../utils/mediaPipeLogFilter";
 
 /**
  * Client-Side Face & Head Pose Proctoring Tracker
@@ -43,6 +26,11 @@ export default function useFaceTracker({
   const [trackerStatus, setTrackerStatus] = useState("INITIALIZING"); // INITIALIZING | READY | ERROR
   const [currentWarning, setCurrentWarning] = useState(null);
   const [warningCount, setWarningCount] = useState(0);
+
+  // Scoped, reference-counted suppression for noisy TensorFlow Lite WASM info logs
+  useEffect(() => {
+    return acquireMediaPipeLogFilter();
+  }, []);
   const [isDifferentPerson, setIsDifferentPerson] = useState(false);
   const [matchSimilarity, setMatchSimilarity] = useState(100);
   const baselineDescriptorRef = useRef(null);
