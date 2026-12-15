@@ -17,6 +17,12 @@ export const metadata = {
   description: "Next-generation interactive game-based candidate evaluation and skill assessment platform.",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html

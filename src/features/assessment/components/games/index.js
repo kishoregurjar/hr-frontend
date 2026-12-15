@@ -8,3 +8,4 @@ export { default as MahjongGame } from "./MahjongGame";
 export { default as NQueensGame } from "./NQueensGame";
 export { default as PipePuzzleGame } from "./PipePuzzleGame";
 export { default as SumMergeGame } from "./SumMergeGame";
+export { default as SlidingPuzzleGame } from "./SlidingPuzzleGame";

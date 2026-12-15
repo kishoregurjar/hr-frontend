@@ -139,6 +139,8 @@ export default function AssessmentCompleted({
       if (k.includes("mahjong")) return "Mahjong Tile Match Strategy";
       if (k.includes("queen")) return "N-Queens Spatial Deduction";
       if (k.includes("pipe")) return "Pipe Puzzle Spatial Logic";
+      if (k.includes("sum")) return "Sum Merge Number Logic";
+      if (k.includes("sliding")) return "Sliding Puzzle (N-Puzzle)";
       return (typeof key === "object" && (key?.title || key?.name)) || key || "Cognitive Challenge";
     };
 
@@ -155,6 +157,7 @@ export default function AssessmentCompleted({
       if (k.includes("queen")) return "nqueens";
       if (k.includes("pipe")) return "pipe-puzzle";
       if (k.includes("sum")) return "sum-merge";
+      if (k.includes("sliding")) return "sliding-puzzle";
       return k;
     };
 

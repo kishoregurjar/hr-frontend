@@ -105,6 +105,21 @@ const GAME_BRIEFS = {
       "Reach 1 remaining tile before the countdown timer ends.",
     ],
   },
+  sliding: {
+    slug: "sliding-puzzle",
+    title: "Sliding Puzzle (N-Puzzle)",
+    description: "Slide numbered tiles along rows or columns into ascending order (1 to N²-1) leaving the blank space in the bottom-right corner.",
+    category: "Spatial Planning & Sequencing",
+    duration: "4 Mins",
+    skill: "Look-Ahead Planning & Spatial Sequencing",
+    scoring: "Completion Speed & Move Efficiency",
+    instructions: [
+      "Click or tap any tile in the same row or column as the blank space to slide it.",
+      "Clicking a distant aligned tile slides the entire line one step toward the blank in 1 move.",
+      "You can also use keyboard arrow keys or touch swipes to move tiles.",
+      "Arrange tiles from 1 to N²-1 in ascending order before time expires.",
+    ],
+  },
 };
 
 const resolveGameBrief = (section) => {
@@ -117,6 +132,7 @@ const resolveGameBrief = (section) => {
   if (rawKey.includes("queen")) return GAME_BRIEFS.nqueens;
   if (rawKey.includes("pipe")) return GAME_BRIEFS.pipe;
   if (rawKey.includes("sum")) return GAME_BRIEFS.summerge;
+  if (rawKey.includes("sliding")) return GAME_BRIEFS.sliding;
 
   return (
     GAME_BRIEFS[rawKey] || {

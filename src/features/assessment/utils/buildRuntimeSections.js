@@ -50,6 +50,12 @@ const GAME_CATALOG_MAP = gamesCatalog.reduce((acc, g) => {
     acc["SUM_MERGE"] = g;
     acc["game_sum_merge"] = g;
   }
+  if (g.id === "sliding-puzzle" || g.slug === "sliding-puzzle") {
+    acc["sliding"] = g;
+    acc["sliding_puzzle"] = g;
+    acc["SLIDING_PUZZLE"] = g;
+    acc["game_sliding_puzzle"] = g;
+  }
   return acc;
 }, {});
 
@@ -280,6 +286,7 @@ export const buildRuntimeSections = (assessment) => {
       if (gameCodeOrSlug.includes("queen")) resolvedSlug = "nqueens";
       else if (gameCodeOrSlug.includes("pipe")) resolvedSlug = "pipe-puzzle";
       else if (gameCodeOrSlug.includes("sum")) resolvedSlug = "sum-merge";
+      else if (gameCodeOrSlug.includes("sliding")) resolvedSlug = "sliding-puzzle";
       else if (gameCodeOrSlug.includes("mahjong")) resolvedSlug = "mahjong";
       else if (gameCodeOrSlug.includes("sudoku")) resolvedSlug = "sudoku";
       else if (gameCodeOrSlug.includes("tango")) resolvedSlug = "tango";
@@ -287,6 +294,7 @@ export const buildRuntimeSections = (assessment) => {
       else if (gameTitleStr.includes("queen")) resolvedSlug = "nqueens";
       else if (gameTitleStr.includes("pipe")) resolvedSlug = "pipe-puzzle";
       else if (gameTitleStr.includes("sum")) resolvedSlug = "sum-merge";
+      else if (gameTitleStr.includes("sliding")) resolvedSlug = "sliding-puzzle";
       else if (gameTitleStr.includes("mahjong")) resolvedSlug = "mahjong";
       else if (gameTitleStr.includes("sudoku")) resolvedSlug = "sudoku";
       else if (gameTitleStr.includes("tango")) resolvedSlug = "tango";

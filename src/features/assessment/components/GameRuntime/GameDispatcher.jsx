@@ -40,6 +40,10 @@ const SumMergeGame = dynamic(() => import("../games/SumMergeGame"), {
   ssr: false,
   loading: () => <GameLoadingFallback />,
 });
+const SlidingPuzzleGame = dynamic(() => import("../games/SlidingPuzzleGame"), {
+  ssr: false,
+  loading: () => <GameLoadingFallback />,
+});
 const MemoryMatchGame = dynamic(() => import("../games/MemoryMatchGame"), {
   ssr: false,
   loading: () => <GameLoadingFallback />,
@@ -110,6 +114,11 @@ const GameDispatcher = ({ section, onComplete }) => {
   // 7. Sum Merge Arithmetic Deduction
   if (rawType.includes("sum")) {
     return <SumMergeGame config={resolvedConfig || {}} onComplete={onComplete} />;
+  }
+
+  // 8. Sliding Puzzle (N-Puzzle)
+  if (rawType.includes("sliding")) {
+    return <SlidingPuzzleGame config={resolvedConfig || {}} onComplete={onComplete} />;
   }
 
   // Legacy fallback games

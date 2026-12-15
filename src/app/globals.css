@@ -299,9 +299,38 @@ html {
   animation: sum-merge-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root {
+  --sp-board-bg: #dbe4ee;
+  --sp-board-border: #c5d2e0;
+  --sp-tile-bg: #ffffff;
+  --sp-tile-text: #0f172a;
+  --sp-tile-border: #cbd5e1;
+  --sp-tile-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --sp-correct-ring: #2563eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sp-theme-adaptive {
+    --sp-board-bg: #1e293b;
+    --sp-board-border: #334155;
+    --sp-tile-bg: #0f172a;
+    --sp-tile-text: #f8fafc;
+    --sp-tile-border: #475569;
+    --sp-tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --sp-correct-ring: #38bdf8;
+  }
+}
+
+.sp-tile-transition {
+  transition: left 0.14s ease, top 0.14s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-pipe-tile-shake,
   .animate-sum-merge-pop {
     animation: none;
+  }
+  .sp-tile-transition {
+    transition: none;
   }
 }

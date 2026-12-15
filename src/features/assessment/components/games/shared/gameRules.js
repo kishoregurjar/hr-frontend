@@ -74,4 +74,14 @@ export const GAME_RULES = {
       "Keep merging until only <b>1 single tile</b> remains on the board.",
     ],
   },
+  sliding: {
+    title: "How To Play Sliding Puzzle",
+    steps: [
+      "Arrange numbered tiles from <b>1 to N²−1</b> in ascending row-by-row order with the blank space in the bottom-right corner.",
+      "Click or tap any tile in the <b>same row or column</b> as the blank space to slide it.",
+      "Clicking further along the row/column triggers a <b>multi-tile slide</b> in a single move.",
+      "You can also use <b>Arrow keys</b> on desktop or <b>swipe</b> on touch screens.",
+      "Tiles highlighted with a ring are already in their correct position.",
+    ],
+  },
 };

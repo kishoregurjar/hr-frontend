@@ -68,6 +68,8 @@ const GameRuntime = ({
       ? "pipe-puzzle"
       : rawSlug.includes("sum")
       ? "sum-merge"
+      : rawSlug.includes("sliding")
+      ? "sliding-puzzle"
       : rawSlug;
 
     return (
@@ -363,6 +365,8 @@ const GameRuntime = ({
       ? "pipe-puzzle"
       : rawSlug.includes("sum")
       ? "sum-merge"
+      : rawSlug.includes("sliding")
+      ? "sliding-puzzle"
       : rawSlug;
 
     const gKey = getGameKey(targetGame, targetIdx);

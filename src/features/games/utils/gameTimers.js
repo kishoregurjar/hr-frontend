@@ -13,6 +13,7 @@ const normalizeGameKey = (key = "") => {
   if (str.includes("queen")) return "nqueens";
   if (str.includes("pipe")) return "pipe";
   if (str.includes("sum")) return "sum_merge";
+  if (str.includes("sliding")) return "sliding_puzzle";
   if (str.includes("pattern")) return "pattern_memory";
   if (str.includes("maze")) return "maze_escape";
   if (str.includes("card") || str.includes("memory")) return "card_match";
@@ -54,6 +55,11 @@ export const GAME_DIFFICULTY_DURATIONS = Object.freeze({
     EASY: 2.5,     // 2.5 mins (150s) - 3x 3x3 boards (45s/Q + buffer)
     MEDIUM: 4,     // 4.0 mins (240s) - 3x 4x4 boards (75s/Q + buffer)
     HARD: 5.5,     // 5.5 mins (330s) - 3x 5x5 boards with wildcard (100s/Q + buffer)
+  }),
+  sliding_puzzle: Object.freeze({
+    EASY: 2.5,     // 2.5 mins (150s) - 3x 3x3 boards (45s/Q + buffer)
+    MEDIUM: 4,     // 4.0 mins (240s) - 2x 4x4 boards (105s/Q + buffer)
+    HARD: 4.5,     // 4.5 mins (270s) - 1x 5x5 board (240s + buffer)
   }),
   card_match: Object.freeze({
     EASY: 1,       // 1.0 min (60s) - 8 cards (4 pairs)

@@ -17,6 +17,7 @@ const normalizeKey = (key = "") => {
   if (str.includes("queen")) return "nqueens";
   if (str.includes("pipe")) return "pipe";
   if (str.includes("sum")) return "sum_merge";
+  if (str.includes("sliding")) return "sliding_puzzle";
   if (str.includes("pattern")) return "pattern_memory";
   if (str.includes("maze")) return "maze_escape";
   if (str.includes("card") || str.includes("memory")) return "card_match";
