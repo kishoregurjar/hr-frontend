@@ -154,6 +154,7 @@ export default function AssessmentCompleted({
       if (k.includes("mahjong")) return "mahjong";
       if (k.includes("queen")) return "nqueens";
       if (k.includes("pipe")) return "pipe-puzzle";
+      if (k.includes("sum")) return "sum-merge";
       return k;
     };
 

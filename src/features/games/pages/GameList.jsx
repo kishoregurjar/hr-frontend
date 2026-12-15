@@ -86,6 +86,7 @@ const GameList = () => {
     if (str.includes("mahjong")) return "mahjong";
     if (str.includes("queen")) return "nqueens";
     if (str.includes("pipe")) return "pipe-puzzle";
+    if (str.includes("sum")) return "sum-merge";
     return "";
   };
 

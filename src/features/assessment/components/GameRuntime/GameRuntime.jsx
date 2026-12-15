@@ -66,6 +66,8 @@ const GameRuntime = ({
       ? "nqueens"
       : rawSlug.includes("pipe")
       ? "pipe-puzzle"
+      : rawSlug.includes("sum")
+      ? "sum-merge"
       : rawSlug;
 
     return (
@@ -359,6 +361,8 @@ const GameRuntime = ({
       ? "nqueens"
       : rawSlug.includes("pipe")
       ? "pipe-puzzle"
+      : rawSlug.includes("sum")
+      ? "sum-merge"
       : rawSlug;
 
     const gKey = getGameKey(targetGame, targetIdx);

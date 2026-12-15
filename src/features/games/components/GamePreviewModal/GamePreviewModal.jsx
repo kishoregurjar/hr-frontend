@@ -76,6 +76,7 @@ const GamePreviewModal = ({ game, open, onOpenChange }) => {
     if (gameKey.includes("mahjong")) return GAME_RULES.mahjong;
     if (gameKey.includes("queen")) return GAME_RULES.nqueens;
     if (gameKey.includes("pipe")) return GAME_RULES.pipe;
+    if (gameKey.includes("sum")) return GAME_RULES.summerge;
     return null;
   }, [game]);
 

@@ -64,4 +64,14 @@ export const GAME_RULES = {
       "Complete each continuous pipe connection before the countdown timer reaches zero.",
     ],
   },
+  summerge: {
+    title: "How To Play Sum Merge",
+    steps: [
+      "Tap or drag any tile onto an <b>up, down, left, or right</b> neighbour with the same number.",
+      "Dragging tile A onto B stores the <b>doubled sum</b> in B and leaves A empty.",
+      "<b>No diagonals or sliding:</b> Empty gaps stay empty across the board.",
+      "On Hard/Expert boards, a <b>×2 wildcard</b> doubles any adjacent number tile.",
+      "Keep merging until only <b>1 single tile</b> remains on the board.",
+    ],
+  },
 };

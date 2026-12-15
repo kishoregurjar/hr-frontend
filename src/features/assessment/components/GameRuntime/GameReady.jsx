@@ -90,6 +90,21 @@ const GAME_BRIEFS = {
       "Solve each puzzle before the countdown timer ends.",
     ],
   },
+  summerge: {
+    slug: "sum-merge",
+    title: "Sum Merge Number Logic",
+    description: "Merge orthogonally adjacent equal number tiles until only one single final sum tile remains.",
+    category: "Quantitative & Deductive Logic",
+    duration: "4 Mins",
+    skill: "Numerical Planning & Constraint Logic",
+    scoring: "Completion Accuracy & Merge Speed",
+    instructions: [
+      "Tap or drag a tile onto an up, down, left, or right neighbour with the same value.",
+      "Merging A onto B doubles the value inside B and empties A — diagonals never merge.",
+      "If enabled, ×2 wildcard tiles double any adjacent number tile when merged.",
+      "Reach 1 remaining tile before the countdown timer ends.",
+    ],
+  },
 };
 
 const resolveGameBrief = (section) => {
@@ -101,6 +116,7 @@ const resolveGameBrief = (section) => {
   if (rawKey.includes("tango")) return GAME_BRIEFS.tango;
   if (rawKey.includes("queen")) return GAME_BRIEFS.nqueens;
   if (rawKey.includes("pipe")) return GAME_BRIEFS.pipe;
+  if (rawKey.includes("sum")) return GAME_BRIEFS.summerge;
 
   return (
     GAME_BRIEFS[rawKey] || {

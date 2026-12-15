@@ -289,8 +289,19 @@ html {
   animation: pipe-tile-shake 0.32s ease-in-out;
 }
 
+@keyframes sum-merge-pop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.animate-sum-merge-pop {
+  animation: sum-merge-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-pipe-tile-shake {
+  .animate-pipe-tile-shake,
+  .animate-sum-merge-pop {
     animation: none;
   }
 }

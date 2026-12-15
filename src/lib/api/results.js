@@ -470,6 +470,7 @@ export const getAllResults = async () => {
         if (s.includes("mahjong")) return "mahjong";
         if (s.includes("queen")) return "nqueens";
         if (s.includes("pipe")) return "pipe-puzzle";
+        if (s.includes("sum")) return "sum-merge";
         return s;
       };
 
@@ -545,6 +546,7 @@ export const getAllResults = async () => {
               if (canonName === "sudoku" && k.includes("sudoku")) return true;
               if (canonName === "mahjong" && k.includes("mahjong")) return true;
               if (canonName === "pipe-puzzle" && k.includes("pipe")) return true;
+              if (canonName === "sum-merge" && k.includes("sum")) return true;
               return false;
             })?.[1] ||
             null;
