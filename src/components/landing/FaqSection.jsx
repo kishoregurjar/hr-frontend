@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 
 const faqs = [
   {
@@ -12,7 +12,7 @@ const faqs = [
   {
     question: "How does HireQuest prevent AI tools like ChatGPT from being used to cheat?",
     answer:
-      "Our interactive visual puzzles (Zip Pathfinder, Tango, Mahjong, Queens, and Mini Sudoku) rely on timed spatial and multi-step board manipulation rather than static text prompts—making copy-paste AI cheating ineffective.",
+      "Our interactive visual puzzles (Zip Pathfinder, Tango, Mahjong, Queens, Mini Sudoku, Pipe Puzzle, Sum Merge, and Sliding Puzzle) rely on timed spatial and multi-step board manipulation rather than static text prompts—making copy-paste AI cheating ineffective.",
   },
   {
     question: "Can HR customize question and game weightage?",
@@ -47,52 +47,103 @@ const faqs = [
 ];
 
 export default function FaqSection() {
-  const [openFaq, setOpenFaq] = useState(0);
+  const [openFaq, setOpenFaq] = useState(null);
 
   return (
-    <section id="faq" className="bg-white/80 py-14 sm:py-20 border-t border-blue-100">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 md:px-8 space-y-8 sm:space-y-10">
-        <div className="text-center space-y-3">
-          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-            Got Questions?
-          </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-slate-600 text-xs sm:text-sm">
-            Everything you need to know about candidate assessments and pipeline workflows.
-          </p>
-        </div>
+    <section
+      id="faq"
+      className="relative overflow-hidden bg-gradient-to-b from-blue-50/75 via-indigo-50/35 to-white py-16 sm:py-24 border-t border-blue-100/80"
+    >
+      {/* Subtle bottom-left stepped geometric accent (brand blue/indigo) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute bottom-0 left-0 hidden lg:flex items-end"
+      >
+        <div className="w-16 h-40 bg-gradient-to-b from-blue-200/55 to-indigo-200/30" />
+        <div className="w-16 h-28 bg-gradient-to-b from-indigo-200/55 to-cyan-200/30" />
+        <div className="w-16 h-16 bg-gradient-to-b from-cyan-200/55 to-blue-100/20" />
+      </div>
 
-        <div className="space-y-3 sm:space-y-4">
-          {faqs.map((faq, index) => {
-            const isOpen = openFaq === index;
-            return (
-              <div
-                key={index}
-                className="rounded-2xl border bg-card overflow-hidden transition-all shadow-sm"
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+          {/* Left Sticky Heading Column */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4 text-center lg:text-left">
+            <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest text-blue-600 bg-white/90 px-3 py-1 rounded-full border border-blue-100 shadow-2xs">
+              Got Questions?
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Frequently Asked
+              <span className="block text-blue-600">Questions</span>
+            </h2>
+            <p className="text-slate-600 text-xs sm:text-sm max-w-md mx-auto lg:mx-0 leading-relaxed">
+              Everything you need to know about candidate assessments, anti-cheat signals, and automated pipeline workflows.
+            </p>
+            <div className="pt-1 flex justify-center lg:justify-start">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors group"
               >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : index)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-bold text-xs sm:text-sm md:text-base text-slate-900 hover:text-blue-600 gap-3"
-                >
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 sm:h-5 sm:w-5 text-slate-400 flex-shrink-0 transition-transform ${
-                      isOpen ? "rotate-180 text-blue-600" : ""
-                    }`}
-                  />
-                </button>
+                <span>Still have questions? Talk to our team</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
+          </div>
 
-                {isOpen && (
-                  <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 text-xs sm:text-sm text-slate-600 border-t border-slate-100 leading-relaxed">
-                    {faq.answer}
+          {/* Right Divider-Based Accordion List */}
+          <div className="lg:col-span-7 divide-y divide-slate-200/90 border-t border-b border-slate-200/90">
+            {faqs.map((faq, index) => {
+              const isOpen = openFaq === index;
+              const panelId = `faq-panel-${index}`;
+              const buttonId = `faq-button-${index}`;
+
+              return (
+                <div key={faq.question} className="transition-colors">
+                  <button
+                    id={buttonId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    className="w-full flex items-center justify-between py-4 sm:py-5 text-left font-bold text-xs sm:text-sm md:text-base text-slate-900 hover:text-blue-600 gap-4 cursor-pointer transition-colors group"
+                  >
+                    <span className={isOpen ? "text-blue-600" : ""}>
+                      {faq.question}
+                    </span>
+                    <span
+                      className={`h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
+                        isOpen
+                          ? "bg-blue-100 text-blue-600"
+                          : "text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-600"
+                      }`}
+                    >
+                      {isOpen ? (
+                        <Minus className="h-4 w-4" />
+                      ) : (
+                        <Plus className="h-4 w-4" />
+                      )}
+                    </span>
+                  </button>
+
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-4 sm:pb-5 pr-8 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {faq.answer}
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
