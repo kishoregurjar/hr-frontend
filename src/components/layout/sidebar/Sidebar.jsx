@@ -246,23 +246,22 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
   return (
     <>
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-68 flex-col bg-white text-slate-800 border-r border-slate-200/90 transition-transform duration-300 ease-in-out lg:static lg:h-full lg:translate-x-0 shrink-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-60 flex-col bg-white text-slate-800 border-r border-slate-200/90 transition-transform duration-300 ease-in-out lg:static lg:h-full lg:translate-x-0 shrink-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         {/* ── 1. Top Dynamic Company Workspace Header (Light Glassmorphic Capsule) ── */}
-        <div className="h-[64px] min-h-[64px] max-h-[64px] shrink-0 flex items-center justify-between px-3 border-b border-slate-100/90 bg-white">
-          <div className="relative flex items-center gap-3 w-full h-[52px] px-2.5 rounded-[18px] bg-gradient-to-b from-white via-slate-50 to-slate-100/90 border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-200 group min-w-0 flex-1">
+        <div className="h-[64px] min-h-[64px] max-h-[64px] shrink-0 flex items-center justify-between px-2.5 border-b border-slate-100/90 bg-white">
+          <div className="relative flex items-center gap-2.5 w-full h-[48px] px-2 rounded-[15px] bg-gradient-to-b from-white via-slate-50 to-slate-100/90 border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-200 group min-w-0 flex-1">
             {/* Elevated Clean White Logo Box */}
-            <div className="h-[44px] w-[44px] rounded-[14px] bg-white border border-slate-200/90 p-0.5 flex items-center justify-center shrink-0 shadow-xs group-hover:shadow-sm transition-all overflow-hidden">
+            <div className="h-[38px] w-[38px] rounded-[11px] bg-white border border-slate-200/90 p-0.5 flex items-center justify-center shrink-0 shadow-xs group-hover:shadow-sm transition-all overflow-hidden">
               {companyLogo ? (
                 <img
                   src={companyLogo}
                   alt={companyName || "Company Logo"}
-                  className="h-full w-full object-contain rounded-[10px]"
+                  className="h-full w-full object-contain rounded-[9px]"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-gradient-to-br from-slate-900 to-slate-800 font-black text-sm text-white">
+                <div className="flex h-full w-full items-center justify-center rounded-[9px] bg-gradient-to-br from-slate-900 to-slate-800 font-black text-xs text-white">
                   {getCompanyInitials(companyName)}
                 </div>
               )}
@@ -271,7 +270,7 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
             {/* Company Name Typography */}
             <div className="min-w-0 flex-1">
               <span
-                className="font-black text-[15px] sm:text-[15.5px] text-slate-900 tracking-tight leading-tight truncate block group-hover:text-indigo-600 transition-colors"
+                className="font-extrabold text-[14.5px] text-slate-900 tracking-tight leading-tight truncate block group-hover:text-indigo-600 transition-colors"
                 title={companyName || "HireQuest"}
               >
                 {companyName || "HireQuest"}
@@ -289,7 +288,7 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
         </div>
 
         {/* ── 2. Navigation Links ── */}
-        <nav className="flex-1 px-3 py-3.5 space-y-1.5 overflow-y-auto no-scrollbar">
+        <nav className="flex-1 px-2.5 py-3 space-y-1 overflow-y-auto no-scrollbar">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item);
@@ -309,29 +308,28 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
                   }
                   onClose();
                 }}
-                className={`group flex items-center justify-between px-3.5 py-3 rounded-2xl text-[15.5px] transition-all duration-150 ${
+                className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-[14px] transition-all duration-150 ${
                   active
-                    ? "bg-gradient-to-r from-[#4E35E8] to-[#6D38F0] text-white shadow-md shadow-indigo-600/30 font-black"
+                    ? "bg-gradient-to-r from-[#4E35E8] via-[#6D38F0] via-[42%] to-[#CF2E9F] text-white shadow-md shadow-indigo-600/30 font-bold"
                     : isLocked
                     ? "text-slate-400 hover:text-slate-600 hover:bg-slate-100/60 font-semibold opacity-70"
                     : isPlanExpired && isPlanLink
-                    ? "bg-rose-50 border border-rose-200 text-rose-700 font-black shadow-xs"
-                    : "text-slate-800 hover:text-slate-950 hover:bg-slate-100/90 font-extrabold"
-                }`}
+                      ? "bg-rose-50 border border-rose-200 text-rose-700 font-bold shadow-xs"
+                      : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/90 font-semibold"
+                  }`}
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <Icon
-                    className={`h-[22px] w-[22px] shrink-0 stroke-[2.25] transition-transform duration-150 group-hover:scale-105 ${
-                      active
-                        ? "text-white"
-                        : isLocked
+                    className={`h-[19px] w-[19px] shrink-0 stroke-[2.15] transition-transform duration-150 group-hover:scale-105 ${active
+                      ? "text-white"
+                      : isLocked
                         ? "text-slate-400"
                         : isPlanExpired && isPlanLink
-                        ? "text-rose-600"
-                        : "text-slate-500 group-hover:text-indigo-600"
-                    }`}
+                          ? "text-rose-600"
+                          : "text-slate-500 group-hover:text-indigo-600"
+                      }`}
                   />
-                  <span className={`truncate tracking-tight ${active ? "font-black" : "font-extrabold"}`}>
+                  <span className={`truncate tracking-tight ${active ? "font-bold" : "font-semibold"}`}>
                     {item.title}
                   </span>
                 </div>
@@ -349,7 +347,7 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
         </nav>
 
         {/* ── 3. Bottom Owner / User Profile (No Company Logo - Pure User Identity) ── */}
-        <div className="relative p-3 border-t border-slate-200/90 bg-slate-50/70 shrink-0">
+        <div className="relative p-2.5 border-t border-slate-200/90 bg-slate-50/70 shrink-0">
           {/* Popup Menu when clicking User Profile */}
           {isUserMenuOpen && (
             <div className="absolute bottom-full left-3 right-3 mb-2 rounded-2xl bg-white border border-slate-200/90 shadow-xl shadow-slate-200/60 p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150 font-sans space-y-1">
@@ -409,10 +407,10 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
                 <img
                   src={user.avatarUrl}
                   alt={displayName}
-                  className="h-10 w-10 rounded-2xl object-cover border border-indigo-200/60 shadow-xs shrink-0"
+                  className="h-9 w-9 rounded-xl object-cover border border-indigo-200/60 shadow-xs shrink-0"
                 />
               ) : (
-                <div className="h-10 w-10 rounded-2xl bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
+                <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
                   {getInitials(displayName)}
                 </div>
               )}
@@ -429,9 +427,8 @@ export default function Sidebar({ isOpen, onClose, impersonatedCompany, isPlanEx
             </div>
 
             <ChevronUp
-              className={`h-4 w-4 text-slate-400 transition-transform duration-200 shrink-0 ${
-                isUserMenuOpen ? "rotate-180 text-slate-700" : ""
-              }`}
+              className={`h-4 w-4 text-slate-400 transition-transform duration-200 shrink-0 ${isUserMenuOpen ? "rotate-180 text-slate-700" : ""
+                }`}
             />
           </button>
         </div>
