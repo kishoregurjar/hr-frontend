@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { LandingHeader, LandingFooter } from "@/components/landing";
 import { getActivePlans, getPublicOffers } from "@/lib/api/plans";
 import { useAuth } from "@/features/auth/context/AuthContext";
+import PlanPromoDetails, { getPricingGridClasses } from "@/components/pricing/PlanPromoDetails";
 
 // Fallback plans if API is loading or network is slow
 const DEFAULT_PLANS = [
@@ -307,7 +308,7 @@ export default function PublicPlansPage() {
             <p className="text-sm text-slate-500 mt-3 font-medium">Loading subscription tiers...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 sm:gap-6 items-stretch mb-16">
+          <div className={getPricingGridClasses(plans.length, "gap-5 sm:gap-6 mb-16")}>
             {plans.map((plan) => {
               const isDemo = Boolean(plan.isTrial) || plan.code === "DEMO";
               const isEnterprise = Boolean(plan.isCustom) || plan.code === "ENTERPRISE";
@@ -413,15 +414,13 @@ export default function PublicPlansPage() {
                             )}
                           </div>
 
-                          {/* Promo sub-pill directly below price matching user's reference */}
-                          {applicableOffer && discountAmt > 0 && (
-                            <div className="mt-2 flex items-center">
-                              <div className="bg-rose-50 border border-rose-200/90 text-rose-700 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-2xs">
-                                <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" />
-                                <span>{applicableOffer.code} • {discountBadgeText}</span>
-                              </div>
-                            </div>
-                          )}
+                          {/* Promo sub-pill directly below price showing coupon display name & customer promo description */}
+                          <PlanPromoDetails
+                            applicableOffer={applicableOffer}
+                            discountAmt={discountAmt}
+                            discountBadgeText={discountBadgeText}
+                            className="mt-2"
+                          />
 
                           {billingCycle === "YEARLY" && plan.monthlyPrice > 0 && (
                             <span className="text-[11px] text-emerald-600 font-semibold block mt-1.5">
